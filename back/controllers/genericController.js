@@ -11,7 +11,7 @@ import axios from 'axios'
 import { CATALOG, getCatalogAdminPath, getCatalogAdminUrl } from '../config/config.js'
 
 import { logD, logE, logW } from '../utils/logger.js'
-import { getCatalogHeaders, sendJsonAndTokens } from '../utils/secu.js'
+import { getCatalogHeaders } from '../utils/secu.js'
 import { beautify, cleanErrMsg } from '../utils/utils.js'
 import { handleError, treatAxiosError } from './errorHandler.js'
 
@@ -41,7 +41,7 @@ export async function searchObjects(req, reply) {
   try {
     const opts = { params: req?.query, ...getCatalogHeaders() }
     const res = await axios.get(getCatalogAdminUrl(objectType, 'search'), opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     logW(mod, opType, err)
@@ -58,7 +58,7 @@ export async function getObjectList(req, reply) {
   try {
     const opts = { params: req?.query, ...getCatalogHeaders() }
     const res = await axios.get(getCatalogAdminUrl(objectType), opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     logW(mod, opType, err)
@@ -73,7 +73,7 @@ export async function getObjectById(req, reply) {
   if (!checkObjectType(req, reply, opType, objectType)) return
   try {
     const res = await axios.get(getCatalogAdminUrl(objectType, id), getCatalogHeaders())
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     return treatAxiosError(err, CATALOG, req, reply)
@@ -87,7 +87,7 @@ export async function postObject(req, reply) {
   const opts = { params: req?.query, ...getCatalogHeaders() }
   try {
     const res = await axios.post(getCatalogAdminUrl(objectType), req.body, opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err.response?.data ?? err))
     return treatAxiosError(err, CATALOG, req, reply)
@@ -101,7 +101,7 @@ export async function putObject(req, reply) {
   const opts = { params: req?.query, ...getCatalogHeaders() }
   try {
     const res = await axios.put(getCatalogAdminUrl(objectType), req.body, opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     return treatAxiosError(err, CATALOG, req, reply)
@@ -115,7 +115,7 @@ export async function deleteObject(req, reply) {
   const opts = { params: req?.query, ...getCatalogHeaders() }
   try {
     const res = await axios.delete(getCatalogAdminUrl(objectType, id), opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     return treatAxiosError(err, CATALOG, req, reply)
@@ -129,7 +129,7 @@ export async function deleteObjects(req, reply) {
   const opts = { params: req?.query, ...getCatalogHeaders() }
   try {
     const res = await axios.delete(getCatalogAdminUrl(objectType), opts)
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, opType, cleanErrMsg(err))
     return treatAxiosError(err, CATALOG, req, reply)
@@ -168,7 +168,7 @@ export async function getCatalogLogs(req, reply) {
   const fun = `${mod}.getCatalogLogs`
   try {
     const res = await axios.get(getCatalogAdminUrl('logs'), { params: req?.query, ...getCatalogHeaders() })
-    return sendJsonAndTokens(req, reply, res.data)
+    return reply.status(200).json(res.data)
   } catch (err) {
     logW(mod, fun + '.reqUrl', req.url)
     logW(mod, fun + '.catalogUrl', getCatalogAdminPath('logs'))

@@ -1,0 +1,8 @@
+@use "@/assets/styles/constantes.scss" as *;
+@use "@/app/shared/components/form/form.components.scss" as *;
+
+.error-message {
+  color: $error-color;
+  font-size: 12px;
+  margin-top: 4px;
+}

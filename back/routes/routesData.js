@@ -8,11 +8,16 @@ import express from 'express'
 // -------------------------------------------------------------------------------------------------
 
 import {
+  attachCatalogOrganization,
+  detachCatalogOrganization,
   getCatalogVersion,
   getEnum,
   getLicences,
   getPortalOrg,
   getThemeByLang,
+  searchPortalOrganizationsCatalog,
+  refreshPortalOrg,
+  syncPortalOrgLogos,
   testPortalConnection,
 } from '../controllers/dataController.js'
 import { expressErrorHandler } from '../controllers/errorHandler.js'
@@ -27,7 +32,7 @@ import {
   putObject,
   searchObjects,
 } from '../controllers/genericController.js'
-import { ROLE_ADMIN, ROLE_EDIT } from '../database/scripts/initDatabase.js'
+import { ROLE_ADMIN, ROLE_EDIT } from '../database/scripts/databaseConstants.js'
 import { checkRolePerm } from '../utils/roleCheck.js'
 import { uuidv4 } from '../utils/utils.js'
 
@@ -48,9 +53,12 @@ catalogApi.get(`/logs`, getCatalogLogs)
 
 catalogApi.get('/portal/test', testPortalConnection)
 
+catalogApi.post(`/portal/organizations/logos`, syncPortalOrgLogos)
 catalogApi.get(`/portal/organizations/:id/:act`, getPortalOrg)
-catalogApi.get(`/portal/organizations/:id`, getPortalOrg)
-catalogApi.get(`/portal/organizations`, getPortalOrg)
+catalogApi.get(`/portal/organizations/:id`, refreshPortalOrg)
+catalogApi.get(`/portal/organizations`, searchPortalOrganizationsCatalog)
+catalogApi.post(`/portal/attach/organizations/:id`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), attachCatalogOrganization)
+catalogApi.post(`/portal/detach/organizations/:id`, checkRolePerm([ROLE_EDIT, ROLE_ADMIN]), detachCatalogOrganization)
 
 // TODO : propagate res.status
 catalogApi.get(`/counts`, getCounts)

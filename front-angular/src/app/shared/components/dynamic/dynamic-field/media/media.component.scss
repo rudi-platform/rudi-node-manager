@@ -1,0 +1,236 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+.media-service-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+
+  .media-section {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid $border-color;
+    border-radius: 20px;
+    padding: 16px;
+    background-color: $deepground-color;
+    box-sizing: border-box;
+    width: 100%;
+
+    .header {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+
+      .tags {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .item {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 10px;
+          border: 1px solid $border-color;
+          border-radius: 8px;
+          padding: 4px 10px;
+          background-color: $background-color;
+
+          .label {
+            font-size: 12px;
+            font-family: "Montserrat";
+            font-weight: 600;
+            color: $text-dark;
+            opacity: 1;
+          }
+
+          .value {
+            font-size: 12px;
+            font-family: "Montserrat";
+            font-weight: 500;
+            color: $text-dark;
+            opacity: 0.7;
+          }
+        }
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+      }
+    }
+
+    .fields {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      align-items: flex-end;
+
+      app-dynamic-field {
+        flex: 1;
+        min-width: 0;
+
+        div {
+          width: 100%;
+        }
+      }
+    }
+
+    .dictionary {
+      display: flex;
+      flex-direction: column;
+      margin-top: 20px;
+      gap: 14px;
+
+      .dict-header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        font-family: "Montserrat";
+        font-weight: 600;
+        color: $text-dark;
+
+        .dict-toggle {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 4px;
+          padding: 0;
+          background: none;
+          border: none;
+          cursor: pointer;
+          font: inherit;
+          color: inherit;
+
+          &:focus-visible {
+            outline: 1px solid $secondary-color;
+            border-radius: 4px;
+          }
+
+          mat-icon {
+            transition: transform 0.2s ease;
+            transform: rotate(90deg);
+            font-size: 22px;
+            width: 22px;
+            height: 22px;
+            line-height: 22px;
+          }
+
+          &.dict-toggle--collapsed mat-icon {
+            transform: rotate(0deg);
+          }
+        }
+      }
+
+      .dict-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        &.dict-list--collapsed {
+          display: none;
+        }
+      }
+
+      .dict-item {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 10px;
+
+        app-dynamic-field {
+          flex: 1;
+          min-width: 0;
+
+          div {
+            width: 100%;
+          }
+        }
+
+        .field-item {
+          flex: 1;
+          min-height: 36px;
+        }
+      }
+    }
+  }
+
+  .media-compact {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid $border-color;
+    border-radius: 20px;
+    padding: 10px 14px;
+    background-color: $deepground-color;
+    box-sizing: border-box;
+    width: 100%;
+
+    &.media-compact-readonly {
+      cursor: not-allowed;
+    }
+
+    .compact-name {
+      font-size: 13px;
+      font-family: "Montserrat";
+      font-weight: 600;
+      color: $text-dark;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 6px;
+    }
+
+    .compact-url {
+      font-size: 12px;
+      font-family: "Montserrat";
+      font-weight: 400;
+      color: $text-dark;
+      opacity: 0.6;
+      flex: 2;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .compact-type,
+    .compact-contract,
+    .compact-items {
+      font-size: 11px;
+      font-family: "Montserrat";
+      font-weight: 600;
+      color: $text-light;
+      background-color: $secondary-color;
+      border: 1px solid $secondary-color;
+      border-radius: 999px;
+      padding: 3px 10px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .compact-actions {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: 6px;
+    }
+  }
+}
+
+:host-context(.field-container-error) {
+  .media-section,
+  .media-compact {
+    border-color: $error-color;
+  }
+}

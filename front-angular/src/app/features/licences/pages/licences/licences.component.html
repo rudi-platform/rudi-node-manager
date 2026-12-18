@@ -1,0 +1,79 @@
+<div class="container">
+  <div class="settings">
+    <div class="settings-top">
+      <div class="searchbar" role="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <label for="searchLicence" class="sr-only">{{ 'licences.search' | translate }}</label>
+        <input id="searchLicence" type="text" [placeholder]="'licences.search' | translate" [ngModel]="search()"
+          (ngModelChange)="search.set($event)" />
+      </div>
+    </div>
+  </div>
+
+  @if (!store.loading()) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'licences.title' | translate">
+      <thead>
+        <tr>
+          <th
+            [attr.aria-sort]="sortField() === 'concept_id' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortLicences('concept_id')">
+              <span>{{ 'licences.table.id' | translate }}</span>
+              @if(sortField() === 'concept_id') {
+              <mat-icon aria-hidden="true">{{arrowDirection()}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'name' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortLicences('name')">
+              <span>{{ 'licences.table.name' | translate }}</span>
+              @if(sortField() === 'name') {
+              <mat-icon aria-hidden="true">{{arrowDirection()}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'concept_code' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortLicences('concept_code')">
+              <span>{{ 'licences.table.code' | translate }}</span>
+              @if(sortField() === 'concept_code') {
+              <mat-icon aria-hidden="true">{{arrowDirection()}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th>{{ 'licences.table.role' | translate }}</th>
+          <th>{{ 'licences.table.link' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (licence of filteredSortedLicences(); track licence.concept_id) {
+        <tr>
+          <td>{{ licence.concept_id }}</td>
+          <td>{{ getPrefLabel(licence) }}</td>
+          <td>{{ licence.concept_code }}</td>
+          <td>{{ licence.concept_role }}</td>
+          <td>
+            <a class="link" [href]="licence.concept_uri" target="_blank" rel="noopener noreferrer">
+              <span> {{ 'licences.table.link' | translate }}</span>
+              <mat-icon aria-hidden="true">north_east</mat-icon>
+            </a>
+          </td>
+        </tr>
+        }
+        @empty {
+        <tr>
+          <td colspan="100%" class="empty-state">{{ 'licences.table.empty' | translate }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>

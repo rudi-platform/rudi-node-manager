@@ -7,7 +7,6 @@ import express from 'express'
 // Internal dependencies
 // -------------------------------------------------------------------------------------------------
 import { getNodeEnv } from '../config/backOptions.js'
-import { getPublicConsole } from '../config/config.js'
 import { postLogin, postRegister, putPassword } from '../controllers/authControllerPassport.js'
 import { getUserInfo, sendNodeUrls } from '../controllers/consoleController.js'
 import { getCatalogPublicUrl, getInitData, getPortalUrl } from '../controllers/dataController.js'
@@ -21,7 +20,7 @@ import { makeRequestable } from '../utils/utils.js'
 // Routing
 // -------------------------------------------------------------------------------------------------
 export const frontApi = new express.Router()
-const authenticate = passportAuthenticate(['jwt-usr', 'jwt-admin'], { session: false })
+const authenticate = passportAuthenticate(['oauth2-jwt', 'jwt-usr', 'jwt-admin'], { session: false })
 
 frontApi.post('/register', postRegister)
 frontApi.put('/change-password', putPassword) // Delayed auth
@@ -36,7 +35,6 @@ frontApi.get('/node-urls', authenticate, sendNodeUrls)
 
 // Get modules public URLs
 frontApi.get('/env', authenticate, (req, reply) => reply.status(200).send(getNodeEnv()))
-frontApi.get('/form-url', authenticate, (req, reply) => reply.status(200).send(getPublicConsole()))
 frontApi.get('/storage-url', authenticate, getStoragePublicUrl)
 frontApi.get('/catalog-url', authenticate, makeRequestable(getCatalogPublicUrl))
 frontApi.get('/portal-url', authenticate, makeRequestable(getPortalUrl))

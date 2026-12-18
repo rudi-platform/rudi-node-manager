@@ -1,0 +1,9 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+.form {
+  padding: 20px 20px 30px 20px;
+  min-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

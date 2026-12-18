@@ -1,0 +1,35 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+.form {
+  padding: 20px 20px 30px 20px;
+  min-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-message {
+  margin: 0;
+  font-size: 14px;
+  color: $text-dark;
+}
+
+.current-image {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: $text-dark;
+  }
+
+  img {
+    align-self: flex-start;
+    max-width: 100%;
+    max-height: 100px;
+    object-fit: contain;
+    border: 1px solid $border-color;
+  }
+}

@@ -26,4 +26,5 @@ env
 .gitconfig
 bak
 *.bak
+.vscode
 _

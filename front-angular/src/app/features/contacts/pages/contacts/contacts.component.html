@@ -1,0 +1,87 @@
+<div class="container">
+  <div class="settings">
+    <div class="settings-top">
+      <div></div>
+      <app-button icon="add" [text]="'contacts.add' | translate" (clicked)="openAddContactDialog()" />
+    </div>
+  </div>
+
+  @if (!store.loading()) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'contacts.title' | translate">
+      <thead>
+        <tr>
+          <th
+            [attr.aria-sort]="sortField() === 'contact_id' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('contact_id')">
+              <span>{{ 'contacts.table.id' | translate }}</span>
+              @if (sortField() === 'contact_id') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'contact_name' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('contact_name')">
+              <span>{{ 'contacts.table.function' | translate }}</span>
+              @if (sortField() === 'contact_name') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'email' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('email')">
+              <span>{{ 'contacts.table.email' | translate }}</span>
+              @if (sortField() === 'email') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th>{{ 'contacts.table.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (contact of store.contacts(); track contact.contact_id) {
+        <tr>
+          <td>{{ contact.contact_id }}</td>
+          <td>{{ contact.contact_name }}</td>
+          <td>{{ contact.email }}</td>
+          <td class="actions">
+            <div>
+              <app-button icon="edit" variant="secondary" size="s"
+                [ariaLabel]="'contacts.actions.edit' | translate: { contactName: contact.contact_name }"
+                (clicked)="openEditContactDialog(contact)" />
+              <app-button icon="delete" variant="secondary" size="s"
+                [ariaLabel]="'contacts.actions.delete' | translate: { contactName: contact.contact_name }"
+                (clicked)="openDeleteContactDialog(contact)" />
+            </div>
+          </td>
+        </tr>
+        }
+        @empty {
+        <tr>
+          <td colspan="100%" class="empty-state">{{ 'contacts.table.empty' | translate }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (store.hasMore()) {
+  <div class="load-more">
+    @if (store.loadingMore()) {
+    <mat-icon class="spinner" aria-hidden="true">autorenew</mat-icon>
+    } @else {
+    <app-button icon="expand_more" variant="outline" [text]="'common.actions.loadMore' | translate"
+      (clicked)="loadMore()" />
+    }
+  </div>
+  }
+  }
+</div>

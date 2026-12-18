@@ -1,0 +1,30 @@
+<div class="item">
+  @if (label) {
+  <label [for]="label">{{ label }} @if (required) {<span class="required-marker" aria-hidden="true">*</span>}</label>
+  }
+  <mat-form-field>
+    <mat-select #select="ngModel" [id]="label!" [ngModel]="selectModel" (ngModelChange)="onModelChange($event)"
+      [multiple]="multiple" [placeholder]="placeholder" [required]="required">
+
+      <mat-select-trigger>
+        {{ triggerText }}
+      </mat-select-trigger>
+
+      @for (option of options; track option.value) {
+      <mat-option [value]="option.value">
+        @if (option.description) {
+        <div class="item">
+          <p class="title">{{ option.label }}</p>
+          <p class="description">{{ option.description }}</p>
+        </div>
+        } @else {
+        {{ option.label }}
+        }
+      </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  @if (select.invalid && select.touched) {
+  <span class="error-message">{{ 'common.form.required' | translate: { label: label } }}</span>
+  }
+</div>

@@ -556,7 +556,6 @@
 									"    const res = pm.response.json()",
 									"    pm.expect(res.catalogPubUrl).to.be.not.undefined",
 									"    pm.expect(res.storagePubUrl).to.be.not.undefined",
-									"    pm.expect(res.consolePath).to.be.not.undefined",
 									"    pm.expect(res.backPath).to.be.not.undefined",
 									"",
 									"    pm.environment.set(\"storageUrl\",res.storagePubUrl)",
@@ -641,7 +640,6 @@
 									"    const res = pm.response.json()",
 									"    pm.expect(res.catalogUrl).to.be.not.undefined",
 									"    pm.expect(res.storageUrl).to.be.not.undefined",
-									"    pm.expect(res.consolePath).to.be.not.undefined",
 									"});"
 								],
 								"type": "text/javascript",
@@ -749,57 +747,6 @@
 					"response": []
 				},
 				{
-					"name": "Get Console url",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Get Rudi console URL\", () => {",
-									"    pm.expect(pm.response.code).to.eql(200);",
-									"});",
-									""
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"protocolProfileBehavior": {
-						"disableCookies": false,
-						"strictSSL": false
-					},
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{managerUrl}}/api/front/form-url",
-							"host": [
-								"{{managerUrl}}"
-							],
-							"path": [
-								"api",
-								"front",
-								"form-url"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Get Storage URL",
 					"event": [
 						{
@@ -850,7 +797,6 @@
 									"    pm.expect(res.gitHash).to.be.not.undefined",
 									"    pm.expect(res.catalogPubUrl).to.be.not.undefined",
 									"    pm.expect(res.storagePubUrl).to.be.not.undefined",
-									"    pm.expect(res.consolePath).to.be.not.undefined",
 									"});"
 								],
 								"type": "text/javascript",

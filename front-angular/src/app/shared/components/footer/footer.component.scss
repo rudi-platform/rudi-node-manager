@@ -1,0 +1,129 @@
+@use "assets/styles/constantes" as *;
+
+.app-footer-container {
+  height: $footer-height;
+  padding: 0 24px;
+  background-color: $background-color;
+  border-top: 1px solid $border-color;
+
+  .app-footer {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    margin: auto;
+    max-width: $max-width;
+
+    .logo {
+      display: flex;
+      flex-direction: row;
+      align-items: end;
+      gap: 10px;
+
+      img {
+        height: 40px;
+        width: fit-content;
+        object-fit: contain;
+        cursor: pointer;
+      }
+
+      div {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+
+        p {
+          margin: 0;
+          font-size: 11px;
+          color: #000000a0;
+        }
+
+        .tags {
+          display: flex;
+          flex-direction: row;
+          gap: 5px;
+          align-items: center;
+
+          .tag {
+            background-color: $deepground-color;
+            border: 1px solid $border-color;
+            border-radius: 999px;
+            width: fit-content;
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+            padding: 2px 8px 2px 6px;
+            align-items: center;
+
+            .light {
+              width: 8px;
+              min-width: 8px;
+              height: 8px;
+              min-height: 8px;
+              border-radius: 999px;
+            }
+
+            .light-on {
+              background: $success-color;
+            }
+
+            .light-off {
+              background: $error-color;
+            }
+          }
+        }
+      }
+    }
+
+    .nav-menu {
+      ul {
+        display: flex;
+        gap: 24px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+          .footer-item {
+            all: unset;
+            display: inline-flex;
+            text-decoration: none;
+            color: $secondary-color;
+            font-size: 15px;
+            padding: 6px 0;
+            position: relative;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+
+            &:focus-visible {
+              outline: 3px solid $primary-color;
+              outline-offset: 2px;
+              border-radius: 12px;
+              transition: none;
+            }
+
+            mat-icon {
+              font-size: 20px;
+              width: 20px;
+              height: 20px;
+              line-height: 20px;
+            }
+
+            .arrowDropDown {
+              margin-left: -4px;
+            }
+          }
+
+          .footer-item:hover {
+            color: $primary-color;
+          }
+        }
+      }
+    }
+  }
+}

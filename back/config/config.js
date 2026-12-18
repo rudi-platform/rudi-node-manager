@@ -3,13 +3,13 @@
 // -------------------------------------------------------------------------------------------------
 // External dependencies
 // -------------------------------------------------------------------------------------------------
-import { readFileSync } from 'fs'
+import { readFileSync } from 'node:fs'
 import { parse } from 'ini'
 
 // -------------------------------------------------------------------------------------------------
 // Internal dependencies
 // -------------------------------------------------------------------------------------------------
-import { jsonToString, pathJoin, removeTrailingSlash } from '../utils/utils.js'
+import { jsonToString, pathJoin, removeTrailingSlash, getRoot } from '../utils/utils.js'
 import { getBackOptions, getOptAppPrefix, getOptBackDomain, OPT_DB_PATH, OPT_USER_CONF } from './backOptions.js'
 
 // -------------------------------------------------------------------------------------------------
@@ -107,17 +107,19 @@ console.debug()
 const MANAGER_PREFIX = getOptAppPrefix() ?? getConf('server', 'manager_prefix', '')
 const BACKEND_PREFIX = getConf('server', 'backend_prefix', 'api')
 const FRONTEND_PREFIX = getConf('server', 'frontend_prefix', '')
-const CONSOLE_PREFIX = getConf('server', 'console_prefix', 'form')
+const FRONTEND_BASE_URL = getConf('server', 'frontend_base_url', '')
 
 export const getPublicManager = (...args) => pathJoin('/', removeTrailingSlash(MANAGER_PREFIX), ...args)
 export const getPublicBack = (...args) => getPublicManager(BACKEND_PREFIX, ...args)
 export const getPublicFront = (...args) => getPublicManager(FRONTEND_PREFIX, ...args)
-export const getPublicConsole = (...args) => getPublicManager(CONSOLE_PREFIX, ...args)
+export const getFrontendBaseUrl = (...args) => pathJoin(FRONTEND_BASE_URL, ...args)
+export const getFrontendUrl = (...args) => getFrontendBaseUrl(removeTrailingSlash(getPublicFront()), ...args)
 
 console.debug('[CONF] Public prefix Manager:', getPublicManager())
 console.debug('[CONF] Public prefix Backend:', getPublicBack())
 console.debug('[CONF] Public prefix FrontUI:', getPublicFront())
-console.debug('[CONF] Public prefix Console:', getPublicConsole())
+console.debug('[CONF] Frontend base URL:', getFrontendBaseUrl())
+console.debug('[CONF] Frontend URL:', getFrontendUrl())
 console.debug()
 
 export const getRouterPath = (...args) => pathJoin('/', removeTrailingSlash(MANAGER_PREFIX), ...args)
@@ -127,13 +129,9 @@ export const getDirectBack = (...url) => pathJoin('/', BACKEND_PREFIX, ...url)
 export const getRouterFront = (...args) => getRouterPath(removeTrailingSlash(FRONTEND_PREFIX), ...args)
 export const getDirectFront = (...args) => pathJoin('/', removeTrailingSlash(FRONTEND_PREFIX), ...args)
 
-export const getRouterConsole = (...args) => getRouterPath(CONSOLE_PREFIX, ...args)
-export const getDirectConsole = (...args) => pathJoin('/', CONSOLE_PREFIX, ...args)
-
 console.debug('[CONF] Routing Manager:', getRouterPath())
 console.debug('[CONF] Routing Backend:', getRouterBack(), '|', getDirectBack())
 console.debug('[CONF] Routing FrontUI:', getRouterFront())
-console.debug('[CONF] Routing Console:', getRouterConsole())
 console.debug()
 
 // -------------------------------------------------------------------------------------------------
@@ -195,7 +193,35 @@ export const getKeyForStorage = () => KEY_FOR_STORAGE
 const SSH_PUB_DIR = getConf('auth', 'ssh_pub_dir')
 export const getSshPubDir = () => SSH_PUB_DIR
 
+// Must differ between Manager instances sharing the same host
+const MANAGER_JWT_ISSUER = `${getConf('auth', 'jwt_issuer', 'prodmanager')}`.trim() || MANAGER
+export const getManagerJwtIssuer = () => MANAGER_JWT_ISSUER
+
 const ID_FOR_CATALOG = getCatalogConf('pm_api_id', 'pm_catalog_id')
 const ID_FOR_STORAGE = getStorageConf('pm_media_id', 'pm_storage_id')
 export const getIdForCatalog = () => ID_FOR_CATALOG
 export const getIdForStorage = () => ID_FOR_STORAGE
+
+// -------------------------------------------------------------------------------------------------
+// OAuth2 Configuration
+// -------------------------------------------------------------------------------------------------
+const ENABLE_NATIVE_AUTH = getConf('auth', 'enable_native_auth', true)
+const OAUTH2_AUTHENTICATORS_FILE = getConf(
+  'auth',
+  'oauth2_authenticators_file',
+  getRoot('authenticators/oauth2_authenticators.json')
+)
+const ALLOW_INSECURE_REQUESTS = getConf('auth', 'oauth2_allow_insecure_requests', false)
+
+export const isNativeAuthEnabled = () => ENABLE_NATIVE_AUTH
+export const getOAuth2AuthenticatorsFile = () => OAUTH2_AUTHENTICATORS_FILE
+export const areInsecureRequestsAllowed = () => ALLOW_INSECURE_REQUESTS
+
+const DEFAULT_OAUTH2_JWKS_CACHE_TTL = getConf('auth', 'oauth2_jwks_cache_ttl', 300000) // 5 minutes in milliseconds
+export const getOAuth2JwksCacheTtl = () => DEFAULT_OAUTH2_JWKS_CACHE_TTL
+
+const DEFAULT_TOKEN_CLEANUP_INTERVAL_MS = 60000 // 1 minute
+const TOKEN_CLEANUP_INTERVAL_MS =
+  Number(getConf('auth', 'oauth2_token_cleanup_interval_ms', DEFAULT_TOKEN_CLEANUP_INTERVAL_MS)) ||
+  DEFAULT_TOKEN_CLEANUP_INTERVAL_MS
+export const getTokenCleanupIntervalMs = () => TOKEN_CLEANUP_INTERVAL_MS

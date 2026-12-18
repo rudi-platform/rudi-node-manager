@@ -1,0 +1,9 @@
+<div class="snackbar" role="status" [attr.aria-live]="data?.level === Level.ERROR ? 'assertive' : 'polite'">
+  <div class="head">
+    <mat-icon aria-hidden="true">{{faIcon}}</mat-icon>
+    <span [innerHTML]="data!.message"></span>
+  </div>
+  <button (click)="snackBarRef.dismiss()" [attr.aria-label]="'common.accessibility.closeNotification' | translate">
+    <mat-icon aria-hidden="true">clear</mat-icon>
+  </button>
+</div>

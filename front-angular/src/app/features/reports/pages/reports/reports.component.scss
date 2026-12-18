@@ -1,0 +1,28 @@
+@use "@/assets/styles/constantes.scss" as *;
+@use "@/assets/styles/table.scss" as *;
+
+.container {
+  min-height: calc(100vh - $header-height - $footer-height - 62px);
+
+  .load-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0;
+
+    .spinner {
+      display: inline-flex;
+      animation: spin 1s linear infinite;
+      color: rgba($text-dark, 0.6);
+    }
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

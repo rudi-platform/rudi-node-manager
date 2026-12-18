@@ -22,18 +22,16 @@ build:front:
       when: manual
   tags:
     - nodejs-26
-  variables:
-    NODE_ENV: development
-    PUBLIC_URL: http://68064ef1-1e5c-4384-8c50-626f52b78c5c
-    REACT_APP_TAG: dee007ae-5efd-45d8-b81c-86e440522b55
+    - NODE_ENV: development
+    - PUBLIC_URL: http://68064ef1-1e5c-4384-8c50-626f52b78c5c
   script:
-    - cd front
-    - npm run install:dev || (npm cache clean --force && npm run install:dev)
+    - cd front-angular
+    - npm ci || (npm cache clean --force && npm ci)
     - npm run build:prod
   artifacts:
     name: 'ProdManager-front-$PUBLIC_URL-rev$CI_COMMIT_SHORT_SHA'
     paths:
-      - front/build/
+      - front-angular/dist/
     expire_in: 10 weeks
 
 #---------------------------------------------------------------------------------------------------
@@ -52,4 +50,4 @@ install_back:
   variables:
     NODE_ENV: production
   script:
-    - npm i || (npm cache clean --force && npm i)
+    - npm ci || (npm cache clean --force && npm ci)

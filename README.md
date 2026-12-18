@@ -10,8 +10,8 @@ npm run testCI
 
 ## Install
 
-npm install
-cd front; npm install
+npm ci
+cd front-angular; npm ci
 
 ## Run
 
@@ -24,5 +24,5 @@ npm start
 
 # Prod
 
-npm install
+npm ci
 npm run start:prod

@@ -1,0 +1,101 @@
+<div class="container">
+  <div class="settings">
+    <div class="settings-top">
+      <div class="searchbar" role="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <label for="searchUser" class="sr-only">{{ 'users.search.label' | translate }}</label>
+        <input id="searchUser" type="text" [placeholder]="'users.search.placeholder' | translate"
+          [(ngModel)]="search" />
+      </div>
+      <app-button icon="add" [text]="'users.add' | translate" (clicked)="openAddUserDialog()" />
+    </div>
+  </div>
+
+  @if (!store.loading()) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'users.title' | translate">
+      <thead>
+        <tr>
+          <th [attr.aria-sort]="sortField === 'id' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortUsers('id')">
+              <span>{{ 'users.table.id' | translate }}</span>
+              @if(sortField === 'id') {
+              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField === 'username' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortUsers('username')">
+              <span>{{ 'users.table.name' | translate }}</span>
+              @if(sortField === 'username') {
+              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField === 'email' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortUsers('email')">
+              <span>{{ 'users.table.email' | translate }}</span>
+              @if(sortField === 'email') {
+              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th>{{ 'users.table.roles' | translate }}</th>
+          <th>{{ 'users.table.actions' | translate }}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (user of filteredSortedUsers; track user.email) {
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <div class="tags">
+              @for (role of user.roles; track role) {
+              <span class="tag">
+                {{ 'users.roles.' + role.toLowerCase() + '.name' | translate }}
+              </span>
+              }
+              @if (!user.roles?.length) {
+              <span class="no-tag">
+                {{ 'users.roles.noRoles.name' | translate }}
+              </span>
+              }
+            </div>
+          </td>
+          <td class="actions">
+            <div>
+              <app-button icon="edit" variant="secondary" size="s"
+                [ariaLabel]="'users.actions.edit' | translate: { username: user.username }"
+                (clicked)="openEditUserDialog(user)" />
+              <app-button icon="key" variant="secondary" size="s"
+                [ariaLabel]="'users.actions.resetPassword' | translate: { username: user.username }"
+                (clicked)="openResetPasswordDialog(user)" />
+              <app-button icon="delete" variant="secondary" size="s"
+                [ariaLabel]="'users.actions.delete' | translate: { username: user.username }"
+                (clicked)="openDeleteDialog(user)" />
+            </div>
+          </td>
+        </tr>
+        }
+        @empty {
+        <tr>
+          <td colspan="100%" class="empty-state">{{ 'users.table.empty' | translate }}</td>
+        </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+  }
+</div>

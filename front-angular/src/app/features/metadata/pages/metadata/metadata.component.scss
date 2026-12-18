@@ -1,0 +1,183 @@
+@use "@/assets/styles/constantes.scss" as *;
+@use "@/assets/styles/table.scss" as *;
+
+.container {
+  min-height: calc(100vh - $header-height - $footer-height - 62px);
+
+  .settings-bottom {
+    app-select ::ng-deep .item {
+      margin: 0;
+    }
+
+    app-select ::ng-deep mat-form-field {
+      width: 180px;
+    }
+  }
+
+  .status-filter {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    .tag {
+      font: inherit;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      color: white;
+      background: $secondary-color;
+      border: 1px solid $secondary-color;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $primary-color;
+        outline-offset: 2px;
+      }
+
+      &.selected {
+        font-weight: 700;
+        box-shadow: 0 0 0 2px $background-color, 0 0 0 4px $text-dark;
+      }
+    }
+
+    .tag-success {
+      background: $tag-success-color;
+      border-color: $tag-success-color;
+    }
+
+    .tag-warning {
+      background: $tag-warning-color;
+      border-color: $tag-warning-color;
+    }
+
+    .tag-error {
+      background: $tag-error-color;
+      border-color: $tag-error-color;
+    }
+  }
+
+  .chevron-col {
+    width: 40px;
+    padding: 0 !important;
+    text-align: center;
+
+    &:hover {
+      background-color: #00000010;
+    }
+
+    .chevron-btn {
+      all: unset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 100%;
+      min-height: 40px;
+      cursor: pointer;
+      color: rgba($text-dark, 0.5);
+      transition: color 0.15s ease;
+
+      mat-icon {
+        transition: transform 0.2s ease;
+        font-size: 22px;
+        width: 22px;
+        min-width: 22px;
+        height: 22px;
+        line-height: 22px;
+      }
+
+      &.expanded mat-icon {
+        transform: rotate(90deg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid $primary-color;
+        border-radius: 4px;
+      }
+    }
+  }
+
+  .row-expanded td {
+    border-bottom: none;
+  }
+
+  .expanded-row td {
+    background: $background-color;
+    padding: 0 !important;
+
+    .expanded-content {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 12px 24px;
+
+      .expanded-section {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        width: fit-content;
+        max-width: 320px;
+
+        .expanded-label {
+          font-size: 11px;
+          font-weight: 700;
+          color: rgba($text-dark, 0.5);
+          text-transform: uppercase;
+          letter-spacing: 0.6px;
+        }
+
+        .tags .tag {
+          color: white;
+        }
+
+        span,
+        .contact-list {
+          font-size: 13px;
+          color: rgba($text-dark, 0.8);
+        }
+
+        .contact-list {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .media-list {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+      }
+    }
+  }
+
+  .load-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0;
+
+    .spinner {
+      display: inline-flex;
+      animation: spin 1s linear infinite;
+      color: rgba($text-dark, 0.6);
+    }
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

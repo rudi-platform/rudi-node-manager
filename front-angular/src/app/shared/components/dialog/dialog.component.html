@@ -1,0 +1,23 @@
+@if (data.title) {
+<h2 mat-dialog-title>{{ data.title }}</h2>
+}
+
+@if (data.message) {
+<mat-dialog-content>
+  @if (data.isJson) {
+  <pre>{{ data.message }}</pre>
+  } @else {
+  <p>{{ data.message }}</p>
+  }
+</mat-dialog-content>
+}
+
+<ng-content></ng-content>
+
+<mat-dialog-actions>
+  <app-button [text]="data.cancelText" variant="outline" (clicked)="cancel()" />
+  @if (data.confirmText) {
+  <app-button [text]="data.confirmText" [variant]="data.isDanger ? 'danger' : 'secondary'" [loading]="loading"
+    (clicked)="confirm()" />
+  }
+</mat-dialog-actions>

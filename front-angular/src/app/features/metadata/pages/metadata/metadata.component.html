@@ -1,0 +1,222 @@
+<div class="container">
+  <div class="settings">
+    <div class="settings-top">
+      <div class="searchbar searchbar-click" role="search">
+        <label for="searchMetadata" class="sr-only">{{ 'metadata.filter.search' | translate }}</label>
+        <input id="searchMetadata" type="text" [placeholder]="'metadata.filter.search' | translate"
+          [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" (keyup.enter)="search()" />
+        <app-button icon="search" variant="outline" [ariaLabel]="'metadata.filter.search' | translate"
+          (clicked)="search()" />
+      </div>
+      <app-button icon="add" [text]="'metadata.add' | translate" route="/metadata/form" />
+    </div>
+    <div class="settings-bottom">
+      <div class="filter">
+        <app-select [options]="availableThemes()" [placeholder]="'metadata.filter.theme' | translate"
+          [model]="selectedThemes()" (modelChange)="selectedThemes.set($event)" [multiple]="false" />
+        <app-select [options]="availableKeywords()" [placeholder]="'metadata.filter.keywords' | translate"
+          [model]="selectedKeywords()" (modelChange)="selectedKeywords.set($event)" />
+        <app-select [options]="availableProducers()" [placeholder]="'metadata.filter.producer' | translate"
+          [model]="selectedProducers()" (modelChange)="selectedProducers.set($event)" [multiple]="false" />
+      </div>
+      @if (hasActiveFilters()) {
+      <app-button icon="filter_alt_off" variant="outline" [text]="'metadata.filter.clear' | translate"
+        (clicked)="clearFilters()" />
+      }
+    </div>
+    @if (availableStatuses().length) {
+    <div class="status-filter" role="group" [attr.aria-label]="'metadata.filter.status' | translate">
+      @for (status of availableStatuses(); track status.value) {
+      <button type="button" [class]="'tag ' + getStatusClass(status.value)"
+        [class.selected]="isStatusSelected(status.value)" [attr.aria-pressed]="isStatusSelected(status.value)"
+        [matTooltip]="'metadata.statusTooltip.' + status.value | translate" (click)="toggleStatus(status.value)">
+        {{ status.label }}
+      </button>
+      }
+    </div>
+    }
+  </div>
+
+  @if (!dynamicFormStore.loading()) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'metadata.title' | translate">
+      <thead>
+        <tr>
+          <th class="chevron-col">
+            <button class="chevron-btn" [class.expanded]="allExpanded()"
+              [attr.aria-label]="'metadata.expandAll' | translate" (click)="toggleAll()">
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'resource_title' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('resource_title')">
+              <span>{{ 'metadata.table.title' | translate }}</span>
+              @if (sortField() === 'resource_title') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'producer.organization_name' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('producer.organization_name')">
+              <span>{{ 'metadata.table.producer' | translate }}</span>
+              @if (sortField() === 'producer.organization_name') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'dataset_dates.updated' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('dataset_dates.updated')">
+              <span>{{ 'metadata.table.updatedAt' | translate }}</span>
+              @if (sortField() === 'dataset_dates.updated') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'metadata_status' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('metadata_status')">
+              <span>{{ 'metadata.table.status' | translate }}</span>
+              @if (sortField() === 'metadata_status') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th>{{ 'metadata.table.theme' | translate }}</th>
+          <th>{{ 'metadata.table.actions' | translate }}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (meta of dynamicFormStore.records(); track meta['global_id']) {
+        <tr [class.row-expanded]="isExpanded(meta['global_id'] + '')">
+          <td class="chevron-col">
+            <button class="chevron-btn" [class.expanded]="isExpanded(meta['global_id'] + '')"
+              [attr.aria-label]="'metadata.expand' | translate" (click)="toggleExpand(meta['global_id'] + '')">
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          </td>
+          <td>{{ getTitle(meta) }}</td>
+          <td>
+            <div class="image-name">
+              @if (getProducerImageUrl(meta); as imageUrl) {
+              <img [src]="imageUrl" [attr.alt]="'organizations.table.logoOf' | translate: { name: getProducerName(meta) }" />
+              }
+              <span>{{ getProducerName(meta) }}</span>
+            </div>
+          </td>
+          <td>{{ getUpdatedAt(meta) }}</td>
+          <td>
+            <div class="tags">
+              <button type="button" [class]="'tag ' + getStatusClass(meta['metadata_status'])"
+                [matTooltip]="'metadata.actions.showReportTooltip' | translate: { category: ('metadata.statusTooltip.' + meta['metadata_status'] | translate) }"
+                [attr.aria-label]="'metadata.actions.showReport' | translate: { status: ('metadata.status.' + meta['metadata_status'] | translate), title: getTitle(meta) }"
+                (click)="openLatestReport(meta)">
+                {{ 'metadata.status.' + meta['metadata_status'] | translate }}
+              </button>
+            </div>
+          </td>
+          <td>
+            <div class="tags">
+              <span class="tag tag-capitalize">
+                {{ meta['theme'] }}
+              </span>
+            </div>
+          </td>
+          <td class="actions">
+            <div>
+              <app-button icon="edit" variant="secondary" size="s"
+                [ariaLabel]="'metadata.actions.edit' | translate: { title: getTitle(meta) }"
+                (clicked)="editMetadata(meta)" />
+              <app-button icon="delete" variant="secondary" size="s"
+                [ariaLabel]="'metadata.actions.delete' | translate: { title: getTitle(meta) }"
+                (clicked)="openDeleteDialog(meta)" />
+            </div>
+          </td>
+        </tr>
+        @if (isExpanded(meta['global_id'] + '')) {
+        <tr class="expanded-row">
+          <td colspan="7">
+            <div class="expanded-content">
+              @if (getSynopsis(meta)) {
+              <div class="expanded-section">
+                <span class="expanded-label">{{ 'metadata.detail.synopsis' | translate }}</span>
+                <span>{{ getSynopsis(meta) }}</span>
+              </div>
+              }
+              @if (getKeywords(meta).length) {
+              <div class="expanded-section">
+                <span class="expanded-label">{{ 'metadata.detail.keywords' | translate }}</span>
+                <div class="tags">
+                  @for (word of getKeywords(meta); track word) {
+                  <span class="tag">{{ word }}</span>
+                  }
+                </div>
+              </div>
+              }
+              @if (getContacts(meta).length) {
+              <div class="expanded-section">
+                <span class="expanded-label">{{ 'metadata.detail.contacts' | translate }}</span>
+                <div class="contact-list">
+                  @for (contact of getContacts(meta); track contact.id) {
+                  <span>{{ contact.name }}</span>
+                  }
+                </div>
+              </div>
+              }
+              <div class="expanded-section">
+                <span class="expanded-label">{{ 'metadata.detail.id' | translate }}</span>
+                <span>{{ meta['global_id'] }}</span>
+              </div>
+              @if (getLicence(meta)) {
+              <div class="expanded-section">
+                <span class="expanded-label">{{ 'metadata.detail.licence' | translate }}</span>
+                <span>{{ getLicence(meta) }}</span>
+              </div>
+              }
+              @if (getMediaFormats(meta).length) {
+              <div class="expanded-section">
+                <span class="expanded-label">Médias</span>
+                <div class="media-list">
+                  @for (media of getMediaFormats(meta); track media.name) {
+                  <app-button icon="arrow_downward" [text]="media.name" size="s" variant="outline"
+                    (clicked)="downloadMedia(media)" />
+                  }
+                </div>
+              </div>
+              }
+            </div>
+          </td>
+        </tr>
+        }
+        }
+        @empty {
+        <tr>
+          <td colspan="100%" class="empty-state">{{ 'metadata.table.empty' | translate }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (dynamicFormStore.hasMore()) {
+  <div class="load-more">
+    @if (dynamicFormStore.loadingMore()) {
+    <mat-icon class="spinner" aria-hidden="true">autorenew</mat-icon>
+    } @else {
+    <app-button icon="expand_more" variant="outline" [text]="'common.actions.loadMore' | translate"
+      (clicked)="loadMore()" />
+    }
+  </div>
+  }
+  }
+</div>

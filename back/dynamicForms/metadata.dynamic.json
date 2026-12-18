@@ -1,0 +1,675 @@
+{
+  "sections": [
+    {
+      "name": "media",
+      "label": "Ajouter les médias",
+      "fields": [
+        {
+          "type": "FILE",
+          "name": "files",
+          "label": "Fichiers",
+          "help": "Liste des formats disponibles pour la donnée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "MULTI"
+            },
+            {
+              "type": "MAX_FILE_SIZE",
+              "value": 1073741824
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "filetypes"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "restricted_access",
+          "label": "Restriction d'accès",
+          "help": "Le nom de la clé publique qui chiffre les données",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/pub_keys",
+                "idKey": "name",
+                "nameKey": "name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "BOOLEAN",
+          "name": "gdpr_sensitive",
+          "label": "Sensible au RGPD",
+          "help": "Indique si le jeu de données contient des informations personnelles",
+          "readOnly": true,
+          "validators": []
+        },
+        {
+          "type": "MEDIA",
+          "name": "services",
+          "label": "Services",
+          "help": "Liste des services disponibles pour la donnée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "MULTI"
+            },
+            {
+              "type": "MEDIA_CONFIG",
+              "value": {
+                "media_type": "SERVICE"
+              }
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/open/interface-contract"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "global",
+      "label": "Général",
+      "fields": [
+        {
+          "type": "STRING",
+          "name": "global_id",
+          "label": "Identifiant Global",
+          "help": "Identifiant de la métadonnée dans RUDI",
+          "readOnly": true,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "name": "local_id",
+          "label": "Identifiant local",
+          "help": "Identifiant de la métadonnée dans le système local du producteur",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "STRING",
+          "name": "doi",
+          "label": "DOI",
+          "help": "Identifiant unique de la métadonnée sur internet",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "STRING",
+          "name": "resource_title",
+          "label": "Titre de la ressource",
+          "help": "Nom de la ressource",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "name": "collection_tag",
+          "label": "Tag",
+          "help": "Un tag empêche un jdd d'être publié sur le portail",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "DICTIONARY_TEXTAREA",
+          "name": "synopsis",
+          "label": "Synopsis",
+          "help": "Courte description de la ressource",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DICTIONARY_TEXTAREA_RICH",
+          "name": "summary",
+          "label": "Description",
+          "help": "Description plus précise de la ressource",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "theme",
+          "label": "Thème",
+          "help": "Thème le plus adapté pour classifier la ressource",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "themes"
+              }
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "name": "keywords",
+          "label": "Mot clés",
+          "help": "Liste de mots-clés qui caractérisent la ressource (séparés par des virgules)",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "MULTI",
+              "value": true
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "keywords"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "dataset_update_frequency",
+          "label": "Fréquence de mise à jour",
+          "help": "Fréquence de mise à jour des médias",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "updatefrequencies"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "producer",
+          "label": "Producteur de la donnée",
+          "help": "Organisation qui a produit la donnée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/organizations",
+                "idKey": "organization_id",
+                "nameKey": "organization_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "contacts",
+          "label": "Contact",
+          "help": "Liste de personnes référentes pour la donnée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "MULTI",
+              "value": true
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/contacts",
+                "idKey": "contact_id",
+                "nameKey": "contact_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "resource_languages",
+          "label": "Langue de la ressource",
+          "help": "Liste des langages disponibles dans la ressource",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "MULTI",
+              "value": true
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DATE",
+          "name": "start_date",
+          "label": "Date de début",
+          "help": "Date de départ de la période de temps dans laquelle s'inscrivent les données",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "MAX_DATE_FIELD",
+              "value": "end_date"
+            }
+          ]
+        },
+        {
+          "type": "DATE",
+          "name": "end_date",
+          "label": "Date de fin",
+          "help": "Date de fin de la période de temps dans laquelle s'inscrivent les données",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "INTEGER",
+          "name": "numbers_of_records",
+          "label": "Nombre d'enregistrements",
+          "help": "Nombre de valeurs (en général, lignes)",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "INTEGER",
+          "name": "number_of_fields",
+          "label": "Nombre de champs",
+          "help": "Nombres de propriétés (en général, colonnes)",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "DATETIME",
+          "name": "created",
+          "label": "Date de création",
+          "help": "Date de création du jeu de données",
+          "readOnly": true,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            }
+          ]
+        },
+        {
+          "type": "DATE",
+          "name": "validated",
+          "label": "Date de validation",
+          "help": "Dernière date de validation du jeu de données",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "DATE",
+          "name": "published",
+          "label": "Date de publication",
+          "help": "Date de publication du jeu de données",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "DATETIME",
+          "name": "updated",
+          "label": "Date de modification",
+          "help": "Dernière date de modification du jeu de données",
+          "readOnly": true,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            }
+          ]
+        },
+        {
+          "type": "DATE",
+          "name": "deleted",
+          "label": "Date de suppression",
+          "help": "Date de suppression du jeu de données",
+          "readOnly": false,
+          "validators": []
+        },
+        {
+          "type": "ENUM",
+          "name": "storage_status",
+          "label": "Statut du stockage",
+          "help": "Statut du stockage du jeu de données",
+          "readOnly": true,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "storagestatus"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "access_condition",
+      "label": "Contraintes d'accès",
+      "fields": [
+        {
+          "type": "ENUM",
+          "name": "licence_type",
+          "label": "Type de licence",
+          "help": "Type de licence",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "licencetypes"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "licence_label",
+          "label": "Nom de la licence",
+          "help": "Nom de la licence",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "CONDITION",
+              "value": {
+                "field": "licence_type",
+                "equals": "STANDARD"
+              }
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/licences",
+                "idKey": "concept_code",
+                "nameKey": "concept_code"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DICTIONARY_STRING",
+          "name": "custom_licence_label",
+          "label": "Nom de la licence externe",
+          "help": "Nom de la licence externe",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "CONDITION",
+              "value": {
+                "field": "licence_type",
+                "equals": "CUSTOM"
+              }
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "name": "custom_licence_uri",
+          "label": "URL vers la licence",
+          "help": "URL vers le texte décrivant la licence",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "REQUIRED"
+            },
+            {
+              "type": "CONDITION",
+              "value": {
+                "field": "licence_type",
+                "equals": "CUSTOM"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DICTIONARY_TEXTAREA",
+          "name": "usage_constraint",
+          "label": "Contraintes d'usage",
+          "help": "Décrit en texte simple les contraintes liées à l'usage de la ressource",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DICTIONARY_TEXTAREA",
+          "name": "bibliographical_reference",
+          "label": "Référence bibliographique",
+          "help": "Information qui doit être cité chaque fois que la donnée est utilisée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DICTIONARY_TEXTAREA",
+          "name": "mandatory_mention",
+          "label": "Mention obligatoire",
+          "help": "Mention devant être citée sur chaque publication qui fait usage de la donnée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DICTIONARY_TEXTAREA",
+          "name": "access_constraint",
+          "label": "Contrainte d'accès",
+          "help": "Autres restrictions d'accès",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        },
+        {
+          "type": "DICTIONARY_TEXTAREA",
+          "name": "other_constraints",
+          "label": "Autre contrainte",
+          "help": "Autres restrictions",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/enum",
+                "key": "languages"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "geography_title",
+      "label": "Distribution géographique",
+      "fields": [
+        {
+          "type": "MAP",
+          "name": "geography",
+          "label": "Distribution géographique",
+          "help": "Localisation géographique de la donnée",
+          "readOnly": false,
+          "validators": []
+        }
+      ]
+    },
+    {
+      "name": "metadata_info",
+      "label": "Informations de la métadonnée",
+      "fields": [
+        {
+          "type": "STRING",
+          "name": "metadata_api_version",
+          "label": "Version de la métadonnée",
+          "help": "Numéro de version à 3 nombres X.Y.Z (et mention alpha/beta)",
+          "readOnly": true,
+          "validators": []
+        },
+        {
+          "type": "DATETIME",
+          "name": "metadata_created",
+          "label": "Date de création",
+          "help": "Date de création de la métadonnée",
+          "readOnly": true,
+          "validators": []
+        },
+        {
+          "type": "DATETIME",
+          "name": "metadata_updated",
+          "label": "Date de modification",
+          "help": "Dernière date de modification de la métadonnée",
+          "readOnly": true,
+          "validators": []
+        },
+        {
+          "type": "DATE",
+          "name": "metadata_validated",
+          "label": "Date de validation",
+          "help": "Dernière date de validation de la métadonnée",
+          "readOnly": true,
+          "validators": []
+        },
+        {
+          "type": "DATE",
+          "name": "metadata_published",
+          "label": "Date de publication",
+          "help": "Date de publication de la métadonnée",
+          "readOnly": true,
+          "validators": []
+        },
+        {
+          "type": "ENUM",
+          "name": "metadata_provider",
+          "label": "Producteur de la métadonnée",
+          "help": "Organisation qui a produit la métadonnée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/organizations",
+                "idKey": "organization_id",
+                "nameKey": "organization_name"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ENUM",
+          "name": "metadata_contacts",
+          "label": "Contact",
+          "help": "Liste de personnes référentes pour la métadonnée",
+          "readOnly": false,
+          "validators": [
+            {
+              "type": "MULTI",
+              "value": true
+            },
+            {
+              "type": "ENDPOINT",
+              "value": {
+                "endpoint": "/catalog/contacts",
+                "idKey": "contact_id",
+                "nameKey": "contact_name"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

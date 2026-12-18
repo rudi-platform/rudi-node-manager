@@ -1,0 +1,12 @@
+<div class="map-field">
+  <div class="header">
+    @if (!readOnly) {
+    <app-button icon="crop_square" size="m" [variant]="activeMode === 'rectangle' ? 'primary' : 'outline'"
+      ariaLabel="Dessiner un rectangle" (clicked)="setDrawMode('rectangle')" />
+    <app-button icon="polyline" size="m" [variant]="activeMode === 'polygon' ? 'primary' : 'outline'"
+      ariaLabel="Dessiner un polygone" (clicked)="setDrawMode('polygon')" />
+    <app-button icon="delete" size="m" variant="outline" ariaLabel="Effacer" (clicked)="clear()" />
+    }
+  </div>
+  <div #mapContainer class="map-container"></div>
+</div>

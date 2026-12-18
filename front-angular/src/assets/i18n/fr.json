@@ -1,0 +1,482 @@
+{
+  "common": {
+    "actions": {
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "submit": "Soumettre",
+      "confirm": "Confirmer",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "add": "Ajouter",
+      "reset": "Réinitialiser",
+      "display": "Afficher",
+      "refresh": "Rafraîchir",
+      "close": "Fermer",
+      "download": "Télécharger",
+      "loadMore": "Charger plus"
+    },
+    "form": {
+      "name": "Nom",
+      "email": "Email",
+      "password": "Mot de passe",
+      "confirmPassword": "Confirmation du mot de passe",
+      "namePlaceholder": "Votre nom",
+      "emailPlaceholder": "Votre email",
+      "passwordPlaceholder": "Votre mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez votre mot de passe",
+      "required": "{{label}} est requis",
+      "imageUpload": "Ajouter une image",
+      "imageRemove": "Supprimer l'image",
+      "imageInvalidType": "Format d'image non accepté (formats acceptés : {{types}})",
+      "imageTooLarge": "Image trop volumineuse (max : {{max}})",
+      "errorUrlPattern": "Veuillez saisir une URL commençant par http:// ou https://",
+      "errorEmailPattern": "Veuillez respecter le format : example@domaine.com",
+      "errorPhonePattern": "Veuillez respecter le format : 01 23 45 67 89"
+    },
+    "accessibility": {
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "closeNotification": "Fermer la notification",
+      "skipToContent": "Aller au contenu principal",
+      "noData": "Aucune donnée disponible",
+      "technicalError": "Erreur technique"
+    },
+    "sort": {
+      "ascending": "Tri croissant",
+      "descending": "Tri décroissant"
+    }
+  },
+  "header": {
+    "menu": {
+      "catalogue": "Catalogue",
+      "licence": "Licences",
+      "producteurs": "Producteurs",
+      "contacts": "Contacts",
+      "admin": {
+        "title": "Admin",
+        "submenu": {
+          "utilisateurs": "Utilisateurs",
+          "rapports": "Rapports portail"
+        }
+      },
+      "user": {
+        "menu": "Menu utilisateur",
+        "changePassword": "Mot de passe",
+        "logout": "Se déconnecter"
+      }
+    }
+  },
+  "footer": {
+    "portal": "Portail",
+    "licence": "CC-BY-SA",
+    "version": "© Rudi • CC-BY-SA",
+    "links": {
+      "documentation": "Documentation"
+    }
+  },
+  "auth": {
+    "oauth2": {
+      "externalAuthTitle": "Authentifications externes",
+      "loadingError": "Erreur lors du chargement de la liste des serveurs d'identité",
+      "or": "ou"
+    },
+    "login": {
+      "nativeAuthTitle": "Renseignez vos informations de connexion",
+      "title": "Se connecter",
+      "username": "Identifiant de connexion",
+      "usernamePlaceholder": "Votre identifiant de connexion",
+      "noAccount": "Vous n'avez pas encore de compte ?",
+      "registerLink": "S'inscrire",
+      "submit": "Se connecter",
+      "error": "Erreur lors de la connexion"
+    },
+    "register": {
+      "title": "S'inscrire",
+      "hasAccount": "Vous avez déjà un compte ?",
+      "loginLink": "Se connecter",
+      "submit": "S'inscrire",
+      "success": "Compte créé. Contactez l'administrateur pour la validation de votre compte",
+      "error": "Erreur lors de la création du compte"
+    },
+    "changePassword": {
+      "title": "Changer de mot de passe",
+      "oldPassword": "Mot de passe actuel",
+      "oldPasswordPlaceholder": "Votre ancien mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Votre nouveau mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez votre nouveau mot de passe",
+      "submit": "Modifier",
+      "userNotLoaded": "Utilisateur non chargé",
+      "success": "Mot de passe modifié avec succès",
+      "error": "Erreur lors du changement de mot de passe"
+    }
+  },
+  "users": {
+    "title": "Liste des utilisateurs",
+    "search": {
+      "label": "Rechercher un utilisateur",
+      "placeholder": "Rechercher un utilisateur"
+    },
+    "add": "Ajouter un utilisateur",
+    "table": {
+      "id": "ID",
+      "name": "Nom",
+      "email": "Email",
+      "roles": "Rôles",
+      "actions": "Actions",
+      "empty": "Aucun utilisateur trouvé."
+    },
+    "actions": {
+      "edit": "Modifier {{ username }}",
+      "resetPassword": "Réinitialiser le mot de passe de {{ username }}",
+      "delete": "Supprimer {{ username }}"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Supprimer l'utilisateur",
+        "message": "Voulez-vous vraiment supprimer l'utilisateur \"{{ username }}\" ?",
+        "confirm": "Supprimer"
+      },
+      "resetPassword": {
+        "title": "Réinitialiser le mot de passe",
+        "message": "Voulez-vous vraiment réinitialiser le mot de passe de \"{{ username }}\" ?",
+        "confirm": "Réinitialiser"
+      },
+      "manage": {
+        "titleAdd": "Ajouter un utilisateur",
+        "titleEdit": "Modifier l'utilisateur",
+        "rolesLabel": "Rôles",
+        "rolesPlaceholder": "Sélection des rôles"
+      }
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des utilisateurs",
+      "deleteSuccess": "Utilisateur \"{{ username }}\" supprimé.",
+      "deleteError": "Erreur lors de la suppression.",
+      "resetSuccess": "Mot de passe réinitialisé pour \"{{ username }}\".",
+      "resetError": "Erreur lors de la réinitialisation.",
+      "saveSuccessCreated": "Utilisateur \"{{ username }}\" créé.",
+      "saveSuccessEdited": "Utilisateur \"{{ username }}\" modifié.",
+      "saveError": "Erreur lors de l'opération."
+    },
+    "roles": {
+      "admin": {
+        "name": "Admin",
+        "description": "Administration, création et validation des comptes"
+      },
+      "editeur": {
+        "name": "Editeur",
+        "description": "Édition et suppression des métadonnées"
+      },
+      "lecteur": {
+        "name": "Lecteur",
+        "description": "Lecture seule des métadonnées"
+      },
+      "noRoles": {
+        "name": "Aucun rôle"
+      }
+    }
+  },
+  "organizations": {
+    "title": "Liste des producteurs",
+    "add": "Ajouter un producteur",
+    "attachProducer": "Rattacher un producteur",
+    "attach": {
+      "idLabel": "Identifiant du producteur à rattacher",
+      "idPlaceholder": "Identifiant du producteur à rattacher",
+      "idHint": "Identifiant de l'organisation publiée sur le portail Rudi et à rattacher.",
+      "nameLabel": "Nom du producteur à rattacher",
+      "namePlaceholder": "Nom du producteur à rattacher",
+      "nameHint": "Nom de l'organisation publiée sur le portail Rudi et à rattacher.",
+      "results": "Résultats",
+      "idLabelShort": "Identifiant de l'organisation",
+      "request": "Demander le rattachement",
+      "empty": "Aucune organisation trouvée."
+    },
+    "search": "Rechercher un producteur",
+    "placeholder": {
+      "search": "Rechercher un producteur",
+      "url": "https://",
+      "email": "exemple@domaine.com",
+      "phone": "01 23 45 67 89",
+      "updateMessage": "Précisez si besoin le contexte de votre demande de modification"
+    },
+    "table": {
+      "id": "Identifiant",
+      "name": "Nom",
+      "caption": "Libellé",
+      "summary": "Résumé",
+      "description": "Description",
+      "address": "Adresse postale",
+      "image": "Image",
+      "logoOf": "Logo de {{name}}",
+      "url": "URL d'accès",
+      "email": "Adresse e-mail",
+      "phone": "Numéro de téléphone",
+      "updateMessage": "Message à destination des équipes RUDI",
+      "status": "Statut organisation",
+      "producerStatus": "Statut producteur",
+      "actions": "Actions",
+      "empty": "Aucun producteur trouvé."
+    },
+    "actions": {
+      "view": "Afficher {{ organizationName }}",
+      "refresh": "Rafraîchir les informations de {{ organizationName }}",
+      "edit": "Modifier {{ organizationName }}",
+      "delete": "Supprimer {{ organizationName }}",
+      "attach": "Rattacher",
+      "detach": "Détacher"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Supprimer le producteur",
+        "message": "Voulez-vous vraiment supprimer le producteur \"{{ organizationName }}\" ?"
+      },
+      "attach": {
+        "title": "Soumettre la demande",
+        "message": "Vous vous apprêtez à confirmer une demande de rattachement d’une organisation à votre nœud. Celle-ci est soumise à modération auprès des équipes administratives du portail."
+      },
+      "detach": {
+        "title": "Détacher du portail",
+        "message": "Vous vous apprêtez à confirmer une demande de détachement d’une organisation à votre nœud. Celle-ci est soumise à modération auprès des équipes administratives du portail."
+      },
+      "manage": {
+        "titleAdd": "Ajouter un producteur",
+        "titleEdit": "Modifier le producteur",
+        "confirmUpdateRequest": "Envoyer la demande",
+        "updateRequestInfo": "Les modifications seront soumises au portail pour validation.",
+        "currentImage": "Image actuelle (choisissez une nouvelle image pour la remplacer)"
+      }
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des producteurs",
+      "refreshError": "Erreur lors du rafraîchissement.",
+      "deleteSuccess": "Producteur \"{{ organizationName }}\" supprimé.",
+      "deleteError": "Erreur lors de la suppression.",
+      "attachSuccess": "Votre demande a bien été soumise à l’équipe administrative du portail.",
+      "searchError": "Erreur lors de la recherche des organisations.",
+      "attachError": "Erreur lors du rattachement de \"{{ organizationName }}\".",
+      "detachSuccess": "Votre demande a bien été soumise à l’équipe administrative du portail.",
+      "detachError": "Erreur lors du détachement de \"{{ organizationName }}\".",
+      "saveSuccessCreated": "Producteur \"{{ organizationName }}\" créé.",
+      "saveSuccessEdited": "Producteur \"{{ organizationName }}\" modifié.",
+      "updateRequestSuccess": "Demande de modification de \"{{ organizationName }}\" envoyée au portail.",
+      "updateConflictError": "Ce producteur ne peut pas être modifié dans son état actuel.",
+      "updateForbiddenError": "Ce producteur doit être rattaché au nœud pour être modifié.",
+      "imageUploadError": "L'envoi de l'image vers le portail a échoué : le producteur n'a pas été créé.",
+      "imageUploadErrorWithReason": "L'envoi de l'image vers le portail a échoué, le producteur n'a pas été créé : {{ reason }}",
+      "imageUploadUpdateError": "L'envoi de l'image vers le portail a échoué : la demande de modification n'a pas été envoyée.",
+      "imageUploadUpdateErrorWithReason": "L'envoi de l'image vers le portail a échoué, la demande de modification n'a pas été envoyée : {{ reason }}",
+      "saveError": "Erreur lors de l'opération."
+    },
+    "statusOrganization": {
+      "null": "Non publié",
+      "draft": "Demande de publication envoyée",
+      "in_progress": "Publication en attente de validation",
+      "cancelled": "Publication refusée",
+      "validated": "Publié",
+      "disengaged": "Archivé",
+      "archive_in_progress": "Archivage en attente de validation",
+      "update_in_progress": "Modification en attente de validation",
+      "update_refused": "Modification refusée"
+    },
+    "statusProducer": {
+      "null": "Non rattaché",
+      "draft": "Demande de rattachement envoyée",
+      "in_progress": "Rattachement en attente de validation",
+      "cancelled": "Rattachement refusé",
+      "validated": "Rattaché",
+      "disengaged": "Détaché",
+      "detach_in_progress": "Détachement en attente de validation"
+    }
+  },
+  "dynamicForm": {
+    "validator": {
+      "minLength": "Longueur minimale",
+      "maxLength": "Longueur maximale",
+      "min": "Valeur minimale",
+      "max": "Valeur maximale",
+      "multi": "Valeurs multiples",
+      "single": "Valeur unique",
+      "maxFileSize": "Taille de fichier maximale",
+      "fileTooLarge": "Fichier trop volumineux (max : {{max}})",
+      "fileTypeNotAllowed": "Type de fichier non autorisé sur ce nœud : {{files}}",
+      "extensions": "Extensions de fichier autorisées",
+      "emptyLang": "Toutes les langues doivent avoir un texte",
+      "incompleteMedia": "Chaque média doit être complet",
+      "required": "Ce champ est obligatoire",
+      "dateNotBeforeField": "La date de début doit être inférieure à la date de fin",
+      "readonly": "Ce champ est en lecture seule",
+      "error": "Certains champs ne sont pas valides"
+    },
+    "display": {
+      "fieldCount": "Champs",
+      "title": "Données du formulaire",
+      "reload": "Recharger le formulaire",
+      "all": "Tous les champs",
+      "editable": "Champs éditables",
+      "requiredFilter": "Champs obligatoires",
+      "noFields": "Aucun champ affichable dans cette section",
+      "placeholder": "Remplir le champ",
+      "placeholderFile": "Glissez-déposez votre fichier ici ou cliquez pour parcourir vos fichiers"
+    },
+    "media": {
+      "typeLabel": "Type",
+      "idLabel": "ID",
+      "parameters": "Paramètres",
+      "addParameter": "Ajouter un paramètre",
+      "addMedia": "Ajouter un média",
+      "nameLabel": "Nom",
+      "urlLabel": "URL",
+      "urlPlaceholder": "https://",
+      "contractLabel": "Interface Contract",
+      "keyLabel": "Attribut",
+      "keyHelp": "Nom du paramètre",
+      "valueLabel": "Valeur",
+      "valueHelp": "Valeur du paramètre",
+      "separatedByCommas": "(séparés par des virgules)"
+    }
+  },
+  "metadata": {
+    "title": "Liste des métadonnées",
+    "add": "Ajouter une métadonnée",
+    "expand": "Développer / Réduire",
+    "expandAll": "Développer / Réduire tout",
+    "filter": {
+      "search": "Rechercher une métadonnée",
+      "theme": "Thème",
+      "keywords": "Mots-clés",
+      "status": "Statut",
+      "producer": "Producteur",
+      "clear": "Effacer les filtres"
+    },
+    "table": {
+      "title": "Titre",
+      "producer": "Producteur",
+      "status": "Statut",
+      "updatedAt": "Mise à jour",
+      "theme": "Thème",
+      "actions": "Actions",
+      "empty": "Aucune métadonnée trouvée."
+    },
+    "actions": {
+      "edit": "Modifier {{ title }}",
+      "delete": "Supprimer {{ title }}",
+      "showReport": "{{ status }} : voir le rapport d'intégration de {{ title }}",
+      "showReportTooltip": "{{ category }} – cliquez pour voir le dernier rapport d'intégration"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Supprimer la métadonnée",
+        "message": "Êtes-vous sûr de vouloir supprimer définitivement la métadonnée \"{{ title }}\" ?"
+      }
+    },
+    "feedback": {
+      "deleteSuccess": "La métadonnée \"{{ title }}\" a été supprimée",
+      "deleteError": "Erreur lors de la suppression",
+      "atLeastOneMedia": "Au moins 1 média est requis",
+      "saveSuccessCreated": "Métadonnée créée",
+      "saveSuccessEdited": "Métadonnée mise à jour",
+      "saveErrorCreated": "Erreur lors de la création",
+      "saveErrorEdited": "Erreur lors de la mise à jour",
+      "mediaUploading": "Envoi des fichiers en cours…",
+      "mediaUploadError": "Métadonnée enregistrée, mais l'envoi des fichiers a échoué : modifiez la métadonnée pour supprimer puis ajouter de nouveau les fichiers concernés",
+      "noReport": "Aucun rapport d'intégration pour cette métadonnée",
+      "reportError": "Erreur lors du chargement du rapport d'intégration"
+    },
+    "detail": {
+      "id": "Global ID",
+      "synopsis": "Synopsis",
+      "keywords": "Mots-clés",
+      "contacts": "Contacts",
+      "licence": "Licence"
+    },
+    "status": {
+      "local": "Local",
+      "refused": "Refusé",
+      "published": "Publié",
+      "undefined": "Indéfini",
+      "sent": "Envoyé",
+      "incomplete": "Incomplet"
+    },
+    "statusTooltip": {
+      "local": "Jeux de données publiés (local)",
+      "refused": "Jeux de données non publiés (refusé)",
+      "published": "Jeux de données publiés (publié)",
+      "undefined": "Jeux de données non publiés (indéfini)",
+      "sent": "Jeux de données en cours de publication (envoyé)",
+      "incomplete": "Jeux de données non publiés (incomplet)"
+    }
+  },
+  "licences": {
+    "title": "Liste des licences",
+    "search": "Rechercher une licence",
+    "table": {
+      "id": "Identifiant",
+      "code": "Code",
+      "name": "Nom",
+      "role": "Rôle",
+      "link": "Lien",
+      "empty": "Aucune licence trouvée."
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des licences"
+    }
+  },
+  "reports": {
+    "title": "Liste des rapports",
+    "table": {
+      "id": "Identifiant",
+      "resource_id": "Identifiant ressource",
+      "title": "Titre",
+      "submissionDate": "Date de soumission",
+      "status": "Statut",
+      "version": "Version",
+      "actions": "Actions",
+      "empty": "Aucun rapport trouvé."
+    },
+    "detail": {
+      "comment": "Commentaire",
+      "error": "Erreur d'intégration",
+      "errors": "Erreurs d'intégration",
+      "noErrors": "Aucune erreur"
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des rapports"
+    }
+  },
+  "contacts": {
+    "title": "Liste des contacts",
+    "add": "Ajouter un contact",
+    "table": {
+      "id": "Identifiant",
+      "function": "Fonction du contact",
+      "email": "Adresse e-mail",
+      "actions": "Actions",
+      "empty": "Aucun contact trouvé."
+    },
+    "actions": {
+      "edit": "Modifier {{ contactName }}",
+      "delete": "Supprimer {{ contactName }}"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Supprimer le contact",
+        "message": "Voulez-vous vraiment supprimer le contact \"{{ contactName }}\" ?"
+      },
+      "manage": {
+        "titleAdd": "Ajouter un contact",
+        "titleEdit": "Modifier le contact",
+        "helper": "RGPD : Veillez à ne pas utiliser de données personnelles. Privilégiez par exemple : \"responsable de données\" / \"contact-data@organisation.fr\""
+      }
+    },
+    "feedback": {
+      "loadError": "Erreur lors du chargement des contacts",
+      "deleteSuccess": "Contact \"{{ contactName }}\" supprimé.",
+      "deleteError": "Erreur lors de la suppression.",
+      "saveSuccessCreated": "Contact \"{{ contact_name }}\" créé.",
+      "saveSuccessEdited": "Contact \"{{ contact_name }}\" modifié.",
+      "saveError": "Erreur lors de l'opération."
+    }
+  }
+}

@@ -39,26 +39,28 @@ import {
   dbRegisterUser,
   dbUpdateUser,
   dbUpdateUserRoles,
+} from '../database.js'
+import {
+  ROLE_ADMIN,
+  ROLE_EDIT,
+  ROLE_MONITOR,
+  ROLE_READ,
+  ROLE_SU,
   TBL_ROLES,
+  TBL_TOKENS,
   TBL_USER_ROLES,
   TBL_USERS,
-} from '../database.js'
+} from './databaseConstants.js'
 
 // -------------------------------------------------------------------------------------------------
 // Constants
 // -------------------------------------------------------------------------------------------------
 const USER_ID_START_VALUE = 6000
 
-export const ROLE_SU = 'SuperAdmin'
-export const ROLE_ADMIN = 'Admin'
-export const ROLE_EDIT = 'Editeur'
-export const ROLE_READ = 'Lecteur'
-export const ROLE_ALL = 'All'
-
 const initialRoles = [
   { role: ROLE_SU, desc: 'a tous les droits', hide: true },
   { role: ROLE_ADMIN, desc: 'administration, création et validation des comptes' },
-  { role: 'Moniteur', desc: 'accès au monitoring', hide: true },
+  { role: ROLE_MONITOR, desc: 'accès au monitoring', hide: true },
   { role: ROLE_EDIT, desc: 'édition et suppression des métadonnées' },
   { role: ROLE_READ, desc: 'lecture seule des métadonnées' },
 ]
@@ -85,6 +87,16 @@ const sqlCreateUserRoleTable =
   `CONSTRAINT Roles_fk_user_Id FOREIGN KEY (userId) REFERENCES ${TBL_USERS}(id) ` +
   `ON UPDATE CASCADE ON DELETE CASCADE,` +
   `CONSTRAINT Roles_fk_role FOREIGN KEY (role) REFERENCES ${TBL_ROLES}(role) ` +
+  `ON UPDATE CASCADE ON DELETE CASCADE);`
+
+const sqlCreateTokenTable =
+  `CREATE TABLE IF NOT EXISTS ${TBL_TOKENS} (` +
+  `id INTEGER PRIMARY KEY AUTOINCREMENT,` +
+  `userId INTEGER NOT NULL,` +
+  `issuer TEXT NOT NULL,` +
+  `token TEXT NOT NULL,` +
+  `expiresAt INTEGER NOT NULL,` +
+  `CONSTRAINT Tokens_fk_userId FOREIGN KEY (userId) REFERENCES ${TBL_USERS}(id) ` +
   `ON UPDATE CASCADE ON DELETE CASCADE);`
 
 // -------------------------------------------------------------------------------------------------
@@ -351,6 +363,9 @@ export async function dbInitialize() {
     logD(mod, fun, 'Table initialized: Users')
 
     await checkSuperUser(db)
+
+    await dbInitTable(db, TBL_TOKENS, sqlCreateTokenTable)
+    logD(mod, fun, 'Table initialized: Tokens')
 
     await dbGetUsers(db)
     await dbGetUserRoles(db)

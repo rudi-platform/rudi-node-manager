@@ -1,0 +1,315 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+$tag-success-color: #2e7d32;
+$tag-warning-color: #b45309;
+$tag-error-color: #c62828;
+
+.table-container {
+  width: 100%;
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  overflow: hidden;
+
+  .user-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: $background-color;
+
+    thead {
+      background: $deepground-color;
+
+      th {
+        text-align: left;
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        color: $text-dark;
+        overflow: hidden;
+        border-right: 1px solid rgba($border-color, 0.7);
+        white-space: nowrap;
+
+        &:first-child {
+          border-top-left-radius: 10px;
+        }
+
+        &:last-child {
+          border-top-right-radius: 10px;
+          border-right: none;
+        }
+
+        &:focus-within {
+          background: $deepground-color;
+          outline: 2px solid $secondary-color;
+          outline-offset: -2px;
+        }
+      }
+
+      th:has(.sort-btn) {
+        cursor: pointer;
+        user-select: none;
+        padding: 0;
+
+        &:hover {
+          background-color: #00000010;
+        }
+
+        .sort-btn {
+          all: unset;
+          display: flex;
+          flex-direction: row;
+          gap: 5px;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          padding: 12px 16px;
+          box-sizing: border-box;
+          cursor: pointer;
+
+          mat-icon {
+            color: rgba($text-dark, 0.6);
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+          }
+
+          &:focus-visible {
+            outline: 2px solid $secondary-color;
+            border-radius: 4px;
+          }
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        border-top: 1px solid $border-color;
+
+        &:hover {
+          background: $deepground-color;
+        }
+
+        &:focus-within {
+          background: $deepground-color;
+          outline: 2px solid $secondary-color;
+          outline-offset: -2px;
+        }
+
+        &:last-child {
+          &:focus-within {
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+          }
+
+          td:first-child {
+            border-bottom-left-radius: 10px;
+          }
+
+          td:last-child {
+            border-bottom-right-radius: 10px;
+          }
+        }
+      }
+
+      td {
+        padding: 8px 16px;
+        font-size: 15px;
+        color: rgba($text-dark, 0.8);
+        border-right: 1px solid rgba($border-color, 0.7);
+
+        &:last-child {
+          border-right: none;
+        }
+
+        .tags {
+          display: flex;
+          flex-direction: row;
+          gap: 5px;
+          align-items: center;
+          flex-wrap: wrap;
+
+          .tag {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            white-space: nowrap;
+            background: $secondary-color;
+            color: white;
+            border: 1px solid $secondary-color;
+          }
+
+          .no-tag {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            white-space: nowrap;
+            background: #00000010;
+            color: $text-dark;
+            border: 1px solid $border-color;
+          }
+
+          .tag-capitalize {
+            text-transform: capitalize;
+          }
+
+          .tag-success {
+            background: $tag-success-color;
+            border-color: $tag-success-color;
+          }
+
+          .tag-warning {
+            background: $tag-warning-color;
+            border-color: $tag-warning-color;
+          }
+
+          .tag-error {
+            background: $tag-error-color;
+            border-color: $tag-error-color;
+          }
+
+          button.tag {
+            font: inherit;
+            font-size: 12px;
+            cursor: pointer;
+
+            &:hover {
+              text-decoration: underline;
+            }
+
+            &:focus-visible {
+              outline: 2px solid $primary-color;
+              outline-offset: 2px;
+            }
+          }
+        }
+
+        .image-name {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 6px;
+
+          img {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid $border-color;
+            margin: -2px 0 -2px -4px;
+          }
+        }
+
+        .link {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 2px;
+          color: $secondary-color;
+          text-decoration: none;
+
+          span {
+            font-weight: 600;
+          }
+
+          mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+          }
+
+          &:hover {
+            color: $primary-color;
+          }
+        }
+      }
+
+      .actions {
+        width: 1%;
+        white-space: nowrap;
+
+        div {
+          display: flex;
+          flex-direction: row;
+          justify-content: flex-end;
+          gap: 6px;
+          align-items: center;
+        }
+      }
+    }
+  }
+}
+
+.settings {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .settings-top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    .searchbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+
+      input {
+        width: 350px;
+        height: 38px;
+        padding: 0 16px 0 32px;
+        box-sizing: border-box;
+        border-radius: 11px;
+        border: 1px solid $border-color;
+        font-size: 15px;
+        color: $text-dark;
+        background: $background-color;
+        transition: all 0.25s ease;
+
+        &:focus {
+          outline: none;
+          border-color: $primary-color;
+        }
+
+        &:focus-visible {
+          outline: 2px solid $primary-color;
+          outline-offset: 2px;
+        }
+      }
+
+      mat-icon {
+        position: absolute;
+        left: 7px;
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+        line-height: 22px;
+      }
+    }
+
+    .searchbar-click {
+      input {
+        padding: 0 16px;
+        margin-right: 6px;
+      }
+    }
+  }
+
+  .settings-bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    .filter {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+}

@@ -1,0 +1,73 @@
+<div class="container">
+  <div class="head">
+    <h1 class="login-header-title">{{ 'auth.login.title' | translate }}</h1>
+    <p>
+      {{ 'auth.login.noAccount' | translate }}
+      <span>
+          <a [routerLink]="'/auth/register'">{{ 'auth.login.registerLink' | translate }}</a>
+        </span>
+    </p>
+  </div>
+  <!-- Isolated OAuth2 Authenticators Section -->
+  @if (isolatedOauth2Authenticators.length) {
+    <div class="card">
+      @for (authenticator of isolatedOauth2Authenticators; track authenticator; let last = $last) {
+        <app-authenticator-card [authenticator]="authenticator" [showDescription]="true"
+                                [showIndividualTitles]="true">
+
+        </app-authenticator-card>
+        @if (!last) {
+          <hr class="authenticator-separator"/>
+        }
+      }
+    </div>
+    <div class="fr-hr">
+      <p class="fr-hr-or">{{ 'auth.oauth2.or'|translate }}</p>
+    </div>
+  }
+
+  <!-- Native Authenticators Section -->
+  @if (enableNativeAuth) {
+    <div class="card">
+      <h3 class="card-title">{{ 'auth.login.nativeAuthTitle' | translate }}</h3>
+      <form class="form" (ngSubmit)="onSubmit()">
+
+        <div class="inputs">
+          <app-form-input           [label]="'auth.login.username' | translate" name="username" type="text" [(model)]="username"
+                                    [placeholder]="'auth.login.usernamePlaceholder' | translate" autocomplete="username"
+                          [required]="true"></app-form-input>
+          <app-form-input [label]="'common.form.password' | translate" name="password" type="password"
+                          [(model)]="password" [placeholder]="'common.form.passwordPlaceholder' | translate"
+                          autocomplete="current-password" [required]="true"></app-form-input>
+        </div>
+
+        @if (errorMessage) {
+          <div class="error" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <p>{{ errorMessage }}</p>
+          </div>
+        }
+        <div class="actions">
+          <app-button [text]="'auth.login.submit' | translate" icon="login" variant="secondary" type="submit"
+                      size="l"></app-button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- OAuth2 Authenticators Section -->
+  @if (oauth2Authenticators.length) {
+    <div class="card">
+      <h3 class="card-title">{{ 'auth.oauth2.externalAuthTitle' | translate }}</h3>
+    @for (authenticator of oauth2Authenticators; track authenticator; let last = $last) {
+      <app-authenticator-card [authenticator]="authenticator" [showDescription]="false"
+                              [showIndividualTitles]="false">
+
+      </app-authenticator-card>
+      @if (!last) {
+        <hr class="authenticator-separator"/>
+      }
+    }
+    </div>
+  }
+</div>

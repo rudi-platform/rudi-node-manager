@@ -1,0 +1,231 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+.field-item {
+  border: 1px solid $border-color;
+  background-color: $background-color;
+  width: 100%;
+  border-radius: 10px;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  transition: border-color 0.25s ease;
+  outline: none;
+
+  &:hover:not(.field-item-disabled) {
+    border-color: $primary-color;
+  }
+
+  &:focus:not(.field-item-disabled),
+  &:focus-within:not(.field-item-disabled) {
+    border-color: $secondary-color;
+  }
+
+  &::placeholder {
+    color: #aaa;
+    font-size: 15px;
+    font-family: "Montserrat";
+    font-weight: 400;
+  }
+
+  &.field-item-textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+}
+
+.dict-field {
+  border: 1px solid $border-color;
+  background-color: $deepground-color;
+  width: 100%;
+  border-radius: 20px;
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .actions {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: start;
+
+    mat-form-field {
+      width: 200px !important;
+      min-width: 200px !important;
+      ::ng-deep .mat-mdc-text-field-wrapper {
+        width: 200px !important;
+        min-width: 200px !important;
+      }
+    }
+
+    .default-text {
+      margin: 0;
+      color: #aaa;
+      font-size: 15px;
+      font-weight: 400;
+      font-family: "Montserrat";
+      padding: 11px 12px;
+    }
+
+    .dict-tabs {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 5px;
+
+      .tab-item {
+        position: relative;
+
+        button:first-child {
+          border: 1px solid $border-color;
+          border-radius: 10px;
+          background-color: $background-color;
+          height: 38px;
+          box-sizing: border-box;
+          padding: 0 16px;
+          cursor: pointer;
+
+          &:hover {
+            background-color: $deepground-color;
+          }
+        }
+
+        &.active button:first-child {
+          background-color: rgba($primary-color, 0.12);
+          border: 1px solid $primary-color;
+          cursor: default;
+        }
+
+        .remove {
+          display: none;
+          position: absolute;
+          top: -6px;
+          right: -6px;
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          background-color: $background-color;
+          border: 1px solid $border-color;
+          cursor: pointer;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+
+          mat-icon {
+            font-size: 12px;
+            width: 12px;
+            height: 12px;
+            line-height: 12px;
+          }
+
+          &:hover {
+            background-color: $deepground-color;
+          }
+        }
+
+        &:hover .remove {
+          display: flex;
+        }
+      }
+    }
+  }
+
+  ::ng-deep ckeditor {
+    .ck-sticky-panel__content_sticky {
+      position: static !important;
+      width: auto !important;
+      top: auto !important;
+      margin-left: 0 !important;
+    }
+
+    .ck-voice-label,
+    .ck-sticky-panel__placeholder {
+      display: none !important;
+    }
+
+    .ck-toolbar {
+      background-color: $background-color;
+      border: 1px solid $border-color !important;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ck-editor__main {
+      overflow: hidden;
+      min-height: 100px;
+    }
+
+    .ck-editor__editable.ck-hidden {
+      display: none !important;
+    }
+
+    .ck-editor__editable:not(.ck-hidden) ~ .ck-source-editing-area {
+      display: none !important;
+    }
+
+    .ck-source-editing-area {
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      box-sizing: border-box;
+
+      textarea {
+        overflow-y: auto;
+      }
+    }
+
+    .ck-sticky-panel__content {
+      border: none !important;
+    }
+
+    .ck-editor__editable,
+    .ck-source-editing-area textarea {
+      border: 1px solid $border-color;
+      background-color: $background-color;
+      border-radius: 10px;
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      box-sizing: border-box;
+      padding: 8px 12px;
+      transition: border-color 0.25s ease;
+      outline: none;
+      resize: none;
+      font-size: 15px;
+      font-family: "Montserrat";
+      font-weight: 400;
+      color: $text-dark;
+
+      p {
+        font-size: 15px;
+        font-family: "Montserrat";
+        font-weight: 400;
+        color: $text-dark;
+        margin: 0;
+      }
+
+      &:hover {
+        border-color: $primary-color;
+      }
+
+      &:focus,
+      &.ck-focused {
+        border-color: $secondary-color;
+        box-shadow: none !important;
+      }
+    }
+  }
+}
+
+:host-context(.field-container-error) {
+  .dict-field {
+    border-color: $error-color;
+  }
+
+  ::ng-deep .ck-editor__editable,
+  ::ng-deep .ck-source-editing-area textarea {
+    border-color: $error-color !important;
+  }
+}

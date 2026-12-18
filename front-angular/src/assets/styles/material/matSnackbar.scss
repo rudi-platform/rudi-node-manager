@@ -1,0 +1,39 @@
+@use "../constantes" as *;
+
+.custom-snackbar.mat-mdc-snack-bar-container {
+  margin-top: 75px;
+
+  .mat-mdc-snackbar-surface {
+    padding: 0px;
+  }
+
+  .mdc-snackbar__label {
+    padding: 0px;
+  }
+
+  .mat-mdc-snackbar-surface {
+    color: white;
+    border-radius: 10px;
+  }
+}
+
+.custom-snackbar.snackbar-info {
+  .mat-mdc-snackbar-surface {
+    background-color: $secondary-color;
+    box-shadow: 0px 3px 20px 5px rgba($secondary-color, 0.5);
+  }
+}
+
+.custom-snackbar.snackbar-success {
+  .mat-mdc-snackbar-surface {
+    background-color: #4caf50;
+    box-shadow: 0px 3px 20px 5px #4caf5080;
+  }
+}
+
+.custom-snackbar.snackbar-error {
+  .mat-mdc-snackbar-surface {
+    background-color: #f44336;
+    box-shadow: 0px 3px 20px 5px #f4433660;
+  }
+}

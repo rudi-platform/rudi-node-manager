@@ -1,3 +1,5 @@
+import { OAuth2JwtStrategy } from '../oauth2/oAuth2JwtStrategy.js'
+
 const mod = 'passSetup'
 
 // -------------------------------------------------------------------------------------------------
@@ -195,6 +197,8 @@ const setupPassport = () => {
     )
   )
   passport.use('jwt-admin', new SshJwtStrategy())
+
+  passport.use('oauth2-jwt', new OAuth2JwtStrategy())
 }
 
 setupPassport()

@@ -1,0 +1,12 @@
+<button [attr.type]="type" [ngClass]="classes" [disabled]="disabled || loading" [class.btn-disabled]="disabled"
+        [class.btn-loading]="loading" [attr.aria-busy]="loading"  (click)="onClick()"
+        [attr.aria-label]="ariaLabel ?? text" [matTooltip]="tooltip ?? ''" [matTooltipDisabled]="!tooltip">
+  @if (loading) {
+    <span class="btn-spinner" aria-hidden="true"></span>
+  } @else if (icon) {
+    <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
+  }
+  @if (text) {
+    <span>{{ text }}</span>
+  }
+</button>

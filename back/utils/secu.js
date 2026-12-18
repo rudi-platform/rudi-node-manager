@@ -1,3 +1,9 @@
+import {
+  getLogoutUrlAndDeleteToken,
+  getOAuth2AuthenticatorDescriptions,
+  hasOAuth2AuthenticatorsConfigured,
+} from '../oauth2/oAuth2AuthenticatorHelper.js'
+
 const mod = 'secu'
 
 // -------------------------------------------------------------------------------------------------
@@ -8,7 +14,7 @@ import axios from 'axios'
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import _jwt from 'jsonwebtoken'
 import { v4 as uuid4 } from 'uuid'
-const { sign } = _jwt
+const { sign, verify, JsonWebTokenError, TokenExpiredError, NotBeforeError } = _jwt
 
 // -------------------------------------------------------------------------------------------------
 // Internal dependencies
@@ -22,15 +28,17 @@ import {
   getIdForStorage,
   getKeyForCatalog,
   getKeyForStorage,
+  getManagerJwtIssuer,
   getSshPubDir,
   getStorageUrl,
   MANAGER,
   STORAGE,
 } from '../config/config.js'
-import { dbGetUserRolesByUsername } from '../database/database.js'
-import { BadRequestError, ForbiddenError, RudiError } from './errors.js'
+import { dbGetUserByUsername, dbGetUserRolesByUsername, dbSaveToken } from '../database/database.js'
+import { BadRequestError, ForbiddenError, RudiError, UnauthorizedError } from './errors.js'
 import { logE, logI, logW } from './logger.js'
 import { cleanErrMsg, pathJoin, timeEpochS, toInt } from './utils.js'
+import { Token } from '../oauth2/model/token.js'
 
 // -------------------------------------------------------------------------------------------------
 // Constants
@@ -45,8 +53,11 @@ export const USERNAME_RULE =
 const OFFSET_USR_ID = 5000
 const DEFAULT_EXP = getConf('auth', 'exp_time_s', 600)
 
+const JWT_ALGORITHM = 'HS256'
+
 export const CONSOLE_TOKEN_NAME = 'consoleToken'
 export const PM_FRONT_TOKEN_NAME = 'pmFrontToken'
+export const REFRESH_TOKEN_NAME = 'xToken'
 
 export const ERR_401_MSG = 'User not found or incorrect password'
 
@@ -115,12 +126,19 @@ export function createFrontUserTokens(userInfo) {
   const fun = 'createFrontUserTokens'
   try {
     const exp = timeEpochS(toInt(DEFAULT_EXP))
+    const refreshTokenExpiration = timeEpochS(toInt(DEFAULT_EXP) * 10)
     delete userInfo?.password
     const { username, roles } = { ...userInfo }
+    const issuer = getManagerJwtIssuer()
     return {
-      [CONSOLE_TOKEN_NAME]: sign({ user: userInfo, roles, exp }, JWT_SECRET),
-      [PM_FRONT_TOKEN_NAME]: sign({ username, roles, exp }, JWT_SECRET),
+      [CONSOLE_TOKEN_NAME]: sign({ user: userInfo, roles, exp, iss: issuer }, JWT_SECRET),
+      [PM_FRONT_TOKEN_NAME]: sign({ username, roles, exp, iss: issuer }, JWT_SECRET),
+      [REFRESH_TOKEN_NAME]: sign({ tokenUse: 'refresh', exp: refreshTokenExpiration, iss: issuer }, JWT_SECRET, {
+        algorithm: JWT_ALGORITHM,
+        subject: username,
+      }),
       exp,
+      refreshTokenExpiration,
     }
   } catch (err) {
     logW(mod, `${fun}.err`, cleanErrMsg(err))
@@ -128,22 +146,75 @@ export function createFrontUserTokens(userInfo) {
   }
 }
 
-function refreshTokens(req) {
+/**
+ * Validate a native refresh token for the authenticated user and generate replacement tokens.
+ * @param {object} req Express request containing the refresh cookie.
+ * @returns {Promise<object>} Replacement tokens and their expiration times.
+ * @throws {UnauthorizedError} If the user or refresh token is missing or invalid.
+ */
+export async function refreshTokens(req) {
   const fun = 'refreshTokens'
-  const user = req.user
-  if (!user) {
-    logW(mod, fun, 'No user found in req')
-    return
-  }
-  // log.sysInfo(mod, fun, `Refreshing tokens for user '${user.username}'`)
+  let stage = 'token validation'
   try {
-    const { consoleToken, pmFrontToken, exp } = createFrontUserTokens(user)
-    return {
-      [CONSOLE_TOKEN_NAME]: { jwt: consoleToken, opts: getConsoleCookieOpts(exp, true) },
-      [PM_FRONT_TOKEN_NAME]: { jwt: pmFrontToken, opts: getFrontCookieOpts(exp, true) },
+    const refreshToken = extractCookieFromReq(req, REFRESH_TOKEN_NAME)
+    if (typeof refreshToken !== 'string' || !refreshToken) {
+      logE(mod, fun, 'No refresh token found in request cookies')
+      throw new UnauthorizedError('No refresh token found in request cookies', mod, fun)
     }
+
+    const payload = verify(refreshToken, JWT_SECRET, {
+      algorithms: [JWT_ALGORITHM],
+      issuer: getManagerJwtIssuer(),
+    })
+    if (typeof payload !== 'object' || payload.tokenUse !== 'refresh') {
+      logE(mod, fun, `Invalid refresh token payload`)
+      throw new UnauthorizedError('Invalid native refresh token', mod, fun)
+    }
+
+    if (typeof payload.sub !== 'string' || !payload.sub.trim()) {
+      logE(mod, fun, `Invalid refresh token payload`)
+      throw new UnauthorizedError('Native refresh token subject is missing or empty', mod, fun)
+    }
+    if (!Number.isFinite(payload.exp)) {
+      logE(mod, fun, `Invalid refresh token expiration: ${payload.exp}`)
+      throw new UnauthorizedError('Native refresh token expiration is missing or not numeric', mod, fun)
+    }
+
+    stage = 'user lookup'
+    const user = await dbGetUserByUsername(null, payload.sub)
+    if (!user) {
+      logE(mod, fun, `User not found for refresh token subject`)
+      throw new UnauthorizedError('Native refresh user no longer exists', mod, fun)
+    }
+
+    stage = 'roles lookup'
+    const roles = await dbGetUserRolesByUsername(null, user.username)
+    if (!Array.isArray(roles) || roles.length === 0) {
+      logE(mod, fun, `User has no current roles: ${user.username}`)
+      throw new UnauthorizedError('Native refresh user has no current roles', mod, fun)
+    }
+
+    stage = 'token creation'
+    let refreshedTokens = createFrontUserTokens({ ...user, roles })
+    if (hasOAuth2AuthenticatorsConfigured()) {
+      // if OAuth2 authenticators are configured, we also need to save the new refresh token in the database
+      let token = new Token({
+        userId: user.id,
+        issuer: getManagerJwtIssuer(),
+        token: refreshedTokens[REFRESH_TOKEN_NAME],
+        expiresAt: refreshedTokens.refreshTokenExpiration,
+      })
+      await dbSaveToken(null, token)
+    }
+
+    return refreshedTokens
   } catch (err) {
-    logW(mod, `${fun}.err`, cleanErrMsg(err))
+    if (err instanceof JsonWebTokenError || err instanceof NotBeforeError) {
+      const message = err instanceof TokenExpiredError ? 'Native refresh token has expired' : err.message
+      logE(mod, `${fun}.err`, message)
+      throw new UnauthorizedError(message, mod, fun)
+    }
+    logE(mod, `${fun}.err`, `${stage}: ${cleanErrMsg(err)}`)
     throw err
   }
 }
@@ -162,48 +233,66 @@ export const login = async (req, reply, user) => {
     if (!roles?.length) {
       const errMsg = `Admin validation is required for this user: '${user.username}'`
       logW(mod, fun, errMsg)
-      return logout(req, reply, errMsg)
+      return await logout(req, reply, errMsg)
     }
 
     req.login(user, { session: false }, async (err) => {
       if (err) return reply.status(400).json({ errors: err })
       user.roles = roles
-      const { consoleToken, pmFrontToken, exp } = createFrontUserTokens(user)
+      const {
+        consoleToken,
+        pmFrontToken,
+        [REFRESH_TOKEN_NAME]: refreshToken,
+        exp,
+        refreshTokenExpiration,
+      } = createFrontUserTokens(user)
+
+      // save refreshToken is database only if OAuth2 authenticators are configured, otherwise it is not needed
+      if (hasOAuth2AuthenticatorsConfigured()) {
+        let dbUser = await dbGetUserByUsername(null, username)
+        let token = new Token({
+          userId: dbUser.id,
+          issuer: getManagerJwtIssuer(),
+          token: refreshToken,
+          expiresAt: refreshTokenExpiration,
+        })
+        await dbSaveToken(null, token)
+      }
 
       // sameSite: 'Lax' ?
       return reply
         .status(200)
         .cookie(CONSOLE_TOKEN_NAME, consoleToken, getConsoleCookieOpts(exp))
         .cookie(PM_FRONT_TOKEN_NAME, pmFrontToken, getFrontCookieOpts(exp))
+        .cookie(REFRESH_TOKEN_NAME, refreshToken, getConsoleCookieOpts(refreshTokenExpiration))
         .json({ username, roles })
     })
-  } catch (er) {
-    logE(mod, fun, er)
-    logout(req, reply)
-    return reply.status(er?.statusCode || 501).send(er)
+  } catch (err) {
+    logE(mod, fun, err)
+    await logout(req, reply)
+    return reply.status(err?.statusCode || 501).send(err)
   }
 }
 
-export const logout = (req, reply, msg) =>
+export const logout = async (req, reply, msg) => {
   reply
     .status(msg ? 401 : 200)
     .cookie(CONSOLE_TOKEN_NAME, '', getConsoleCookieOpts(0))
     .cookie(PM_FRONT_TOKEN_NAME, '', getFrontCookieOpts(0))
-    .json({ [CONSOLE_TOKEN_NAME]: '', [PM_FRONT_TOKEN_NAME]: '', message: msg || 'logout' })
+    .cookie(REFRESH_TOKEN_NAME, '', getConsoleCookieOpts(0))
 
-export function sendJsonAndTokens(req, reply, data) {
-  const fun = 'sendJsonAndTokens'
-  try {
-    const { consoleToken, pmFrontToken } = refreshTokens(req)
-    reply
-      .status(200)
-      .cookie(CONSOLE_TOKEN_NAME, consoleToken.jwt, consoleToken.opts)
-      .cookie(PM_FRONT_TOKEN_NAME, pmFrontToken.jwt, pmFrontToken.opts)
-      .json(data)
-  } catch (err) {
-    logW(mod, `${fun}.err`, cleanErrMsg(err))
-    logout(req, reply)
+  if (hasOAuth2AuthenticatorsConfigured()) {
+    let externalLogoutUrl = await getLogoutUrlAndDeleteToken(req)
+
+    return reply.json({
+      [CONSOLE_TOKEN_NAME]: '',
+      [PM_FRONT_TOKEN_NAME]: '',
+      message: msg || 'logout',
+      logoutUri: externalLogoutUrl,
+    })
   }
+
+  return reply.json({ [CONSOLE_TOKEN_NAME]: '', [PM_FRONT_TOKEN_NAME]: '', message: msg || 'logout' })
 }
 
 // eslint-disable-next-line complexity

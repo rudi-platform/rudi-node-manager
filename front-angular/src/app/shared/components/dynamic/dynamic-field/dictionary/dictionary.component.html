@@ -1,0 +1,49 @@
+<div class="dict-field">
+  <div class="actions">
+    <mat-form-field>
+      <mat-select [value]="langs" (selectionChange)="onLangsChange($event.value)" multiple
+        [placeholder]="'common.actions.add' | translate">
+        <mat-select-trigger>{{ 'common.actions.add' | translate }}</mat-select-trigger>
+        @for (option of langOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (entries.length) {
+    <div class="dict-tabs">
+      @for (entry of entries; track entry.lang) {
+      <div class="tab-item" [class.active]="activeLang === entry.lang">
+        <button type="button" (click)="activeLang = entry.lang">{{ entry.lang }}</button>
+        <button type="button" class="remove" (click)="toggleLang(entry.lang)"
+          [attr.aria-label]="'Retirer ' + entry.lang">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      }
+    </div>
+    } @else {
+    <p class="default-text">Choisissez une langue</p>
+    }
+  </div>
+  @if (entries.length) {
+  @if (fieldType === 'DICTIONARY_STRING') {
+  <input [id]="fieldName" [name]="fieldName" type="text" [value]="getText(activeLang)" class="field-item"
+    [placeholder]="placeholder ?? ('dynamicForm.display.placeholder' | translate)" [attr.minlength]="minLength"
+    [attr.maxlength]="maxLength" [required]="required" [disabled]="readOnly"
+    (input)="setText(activeLang, $any($event.target).value)" />
+  } @else if (fieldType === 'DICTIONARY_TEXTAREA') {
+  <textarea [id]="fieldName" [name]="fieldName" [value]="getText(activeLang)" class="field-item field-item-textarea"
+    [placeholder]="placeholder ?? ('dynamicForm.display.placeholder' | translate)" [attr.minlength]="minLength"
+    [attr.maxlength]="maxLength" [required]="required" [disabled]="readOnly"
+    (input)="setText(activeLang, $any($event.target).value)"></textarea>
+  } @else {
+  @for (entry of entries; track entry.lang) {
+  @if (entry.lang === activeLang) {
+  <ckeditor [editor]="Editor" [config]="editorConfig" [disabled]="readOnly"
+    (ready)="onCkReady($event, entry.html ?? entry.text)" (change)="setRich(entry.lang, $event.editor.getData())">
+  </ckeditor>
+  }
+  }
+  }
+  }
+</div>

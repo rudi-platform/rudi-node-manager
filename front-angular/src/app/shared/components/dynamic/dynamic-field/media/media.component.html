@@ -1,0 +1,76 @@
+<div class="media-service-field">
+  @for (entry of values; track entry.media_id; let i = $index) {
+  <div class="media-section">
+    <div class="header">
+      <div class="tags">
+        <div class="item">
+          <span class="label">{{ 'dynamicForm.media.typeLabel' | translate }}</span>
+          <span class="value">{{ entry.media_type }}</span>
+        </div>
+        <div class="item">
+          <span class="label">{{ 'dynamicForm.media.idLabel' | translate }}</span>
+          <span class="value">{{ entry.media_id }}</span>
+        </div>
+      </div>
+      <div class="actions">
+        @if (!readOnly && multi) {
+        <app-button [text]="'common.actions.delete' | translate" icon="delete" size="s" variant="outline"
+          (clicked)="removeMedia(i)"></app-button>
+        }
+      </div>
+    </div>
+
+    <div class="fields">
+      <app-dynamic-field [field]="nameSubField(placeholder)" [value]="entry.media_name"
+        (valueChange)="updateMedia(i, { media_name: $any($event) })" />
+      <app-dynamic-field [field]="urlSubField()" [value]="entry.connector.url"
+        (valueChange)="updateMediaConnector(i, { url: $any($event) })" />
+      <app-dynamic-field [field]="contractSubField()" [options]="interfaceContractOptions"
+        [value]="entry.connector.interface_contract" (valueChange)="onInterfaceContractChange(i, $any($event))" />
+    </div>
+    @if (getMediaItemsAt(i).length || allowMediaCustomFields(i)) {
+    <div class="dictionary">
+      <div class="dict-header">
+        @if (getMediaItemsAt(i).length > 0) {
+        <button type="button" class="dict-toggle" [class.dict-toggle--collapsed]="collapsedParams.has(entry.media_id)"
+          [attr.aria-expanded]="!collapsedParams.has(entry.media_id)" [attr.aria-controls]="'params-' + entry.media_id"
+          (click)="toggleParams(entry.media_id)">
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          <span>{{ 'dynamicForm.media.parameters' | translate }} ({{ getMediaItemsAt(i).length }})</span>
+        </button>
+        } @else {<div></div>}
+        @if (!readOnly && allowMediaCustomFields(i)) {
+        <app-button icon="add" [text]="'dynamicForm.media.addParameter' | translate" size="s" variant="outline"
+          (clicked)="addMediaItem(i)"></app-button>
+        }
+      </div>
+      @if (getMediaItemsAt(i).length) {
+      <div class="dict-list" [id]="'params-' + entry.media_id" [class.dict-list--collapsed]="collapsedParams.has(entry.media_id)">
+        @for (item of getMediaItemsAt(i); track $index; let j = $index) {
+        <div class="dict-item" [class.dict-item-default]="item.isDefault">
+          @if (item.isDefault) {
+          <app-dynamic-field [field]="mediaItemKeySubField(true)" [value]="item.key" />
+          <app-dynamic-field [field]="mediaItemValueSubField(item, false)" [options]="item.enumOptions ?? []"
+            [value]="mediaItemValueValue(item)" (valueChange)="updateMediaItemField(i, j, 'value', $any($event))" />
+          } @else {
+          <app-dynamic-field [field]="mediaItemKeySubField()" [value]="item.key"
+            (valueChange)="updateMediaItemField(i, j, 'key', $any($event))" />
+          <app-dynamic-field [field]="mediaItemValueSubField(item)" [value]="mediaItemValueValue(item)"
+            (valueChange)="updateMediaItemField(i, j, 'value', $any($event))" />
+          @if (!readOnly) {
+          <app-button icon="delete" variant="outline" (clicked)="removeMediaItem(i, j)"></app-button>
+          }
+          }
+        </div>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+  }
+  @if (!readOnly && (multi || values.length === 0)) {
+  <app-button icon="add" size="s" variant="outline" [text]="'dynamicForm.media.addMedia' | translate"
+    (clicked)="addMedia()"></app-button>
+  }
+</div>

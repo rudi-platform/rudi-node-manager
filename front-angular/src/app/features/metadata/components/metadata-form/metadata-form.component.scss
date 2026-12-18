@@ -1,0 +1,20 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+.container {
+  min-height: calc(100vh - $header-height - $footer-height - 62px);
+
+  .form-actions {
+    display: flex;
+    flex-direction: row-reverse;
+    margin: 20px 0;
+  }
+
+  .refresh {
+    margin: auto;
+    display: flex;
+    box-sizing: border-box;
+    justify-content: center;
+    width: 100%;
+    padding-top: 30px;
+  }
+}

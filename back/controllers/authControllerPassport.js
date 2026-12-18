@@ -50,10 +50,10 @@ export async function postLogin(req, reply, next) {
 
     try {
       await login(req, reply, user)
-    } catch (er) {
-      logE(mod, fun, er)
-      logout(req, reply)
-      return reply.status(er?.statusCode ?? 501).send(er)
+    } catch (err) {
+      logE(mod, fun, err)
+      await logout(req, reply)
+      return reply.status(err?.statusCode ?? 501).send(err)
     }
     // TODO : remove .json() for cookie only? or give refresh token instead
   })(req, reply, next)

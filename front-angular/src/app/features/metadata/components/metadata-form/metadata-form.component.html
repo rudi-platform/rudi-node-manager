@@ -1,0 +1,17 @@
+<div class="container">
+  @if (!store.loading()) {
+  @if (store.form()) {
+  <app-dynamic-form [form]="store.form()!" [loading]="store.loading()" (formSubmit)="onSubmit($event)"
+    (formReset)="resetFormValues()" [(formValues)]="formValues" [displayTransform]="buildMetadata" />
+  <div class="form-actions">
+    <app-button [icon]="initialData?.['global_id'] ? 'edit' : 'save'"
+      [text]="(initialData?.['global_id'] ? 'common.actions.edit' : 'common.actions.save') | translate"
+      (clicked)="dynamicForm?.submitForm()" />
+  </div>
+  } @else {
+  <div class="refresh">
+    <app-button icon="refresh" [text]="'dynamicForm.display.reload' | translate" (clicked)="fetchForm()" />
+  </div>
+  }
+  }
+</div>

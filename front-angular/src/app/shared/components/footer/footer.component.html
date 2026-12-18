@@ -1,0 +1,46 @@
+<footer class="app-footer-container">
+  <div class="app-footer">
+    <div class="logo">
+      <a [routerLink]="'/'">
+        <img src="assets/logo.svg" alt="Logo RUDI" />
+      </a>
+      <div>
+        <div class="tags">
+          @if (confService.getAppTag()) {
+          <div class="tag">
+            <div class="light light-on"></div>
+            <p>
+              <a href="https://github.com/rudi-platform/rudi-node-manager" target="_blank" rel="noopener noreferrer">{{ confService.getAppTag() }}</a>
+            </p>
+          </div>
+          }
+          @if (confService.getGitHash()) {
+          <div class="tag">
+            <div class="light light-on"></div>
+            <p>{{ confService.getGitHash() }}</p>
+          </div>
+          }
+          <div class="tag">
+            <div [class]="'light' + (confService.isPortalConnected() ? ' light-on' : ' light-off')"></div>
+            <p>{{ 'footer.portal' | translate }}</p>
+          </div>
+        </div>
+        <p>
+          {{ 'footer.version' | translate }}
+        </p>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <ul>
+        <li>
+          <a href="https://doc.rudi.fr/" target="_blank" rel="noopener noreferrer" class="footer-item">
+            <mat-icon aria-hidden="true">description</mat-icon>
+            <span>{{ 'footer.links.documentation' | translate }}</span>
+            <mat-icon aria-hidden="true">arrow_outward</mat-icon>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>

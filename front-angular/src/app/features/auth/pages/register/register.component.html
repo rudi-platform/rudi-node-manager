@@ -1,0 +1,50 @@
+<div class="container">
+  <div class="card">
+    <div class="head">
+      <h1>{{ 'auth.register.title' | translate }}</h1>
+      <p>
+        {{ 'auth.register.hasAccount' | translate }}
+        <span>
+          <a [routerLink]="'/auth/login'">{{ 'auth.register.loginLink' | translate }}</a>
+        </span>
+      </p>
+    </div>
+
+    <form class="form" (ngSubmit)="onSubmit()">
+
+      <div class="inputs">
+        <app-form-input [label]="'common.form.name' | translate" name="username" type="text" [(model)]="username"
+          [placeholder]="'common.form.namePlaceholder' | translate" autocomplete="username"
+          [required]="true"></app-form-input>
+        <app-form-input [label]="'common.form.email' | translate" name="email" type="email" [(model)]="email"
+          [placeholder]="'common.form.emailPlaceholder' | translate" autocomplete="email"
+          [required]="true"></app-form-input>
+        <app-form-input [label]="'common.form.password' | translate" name="password" type="password"
+          [(model)]="password" [placeholder]="'common.form.passwordPlaceholder' | translate" autocomplete="new-password"
+          [required]="true"></app-form-input>
+        <app-form-input [label]="'common.form.confirmPassword' | translate" name="confirmPassword" type="password"
+          [(model)]="confirmPassword" [placeholder]="'common.form.confirmPasswordPlaceholder' | translate"
+          autocomplete="new-password" [required]="true"></app-form-input>
+      </div>
+
+      @if (successMessage) {
+      <div class="success" role="status">
+        <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+        <p>{{ successMessage }}</p>
+      </div>
+      } @else if (errorMessage) {
+      <div class="error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ errorMessage }}</p>
+      </div>
+      }
+
+      <div class="actions">
+        <app-button [text]="'auth.register.submit' | translate" icon="login" variant="secondary" type="submit"
+          size="l"></app-button>
+      </div>
+
+    </form>
+
+  </div>
+</div>

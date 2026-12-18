@@ -1,0 +1,6 @@
+@use "@/assets/styles/constantes.scss" as *;
+@use "@/assets/styles/table.scss" as *;
+
+.container {
+  min-height: calc(100vh - $header-height - $footer-height - 62px);
+}

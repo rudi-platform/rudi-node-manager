@@ -1,0 +1,131 @@
+<div class="field" [class.field--full]="isFullWidth()" [class.hidden]="!visible" [attr.data-field]="field.name">
+  <div class="label">
+    <p>{{ field.label }}</p>
+    @if (isRequired()) {
+    <mat-icon class="required" [matTooltip]="'dynamicForm.validator.required' | translate"
+      [attr.aria-label]="'dynamicForm.validator.required' | translate" role="img" tabindex="0">emergency</mat-icon>
+    }
+    @if (getValidator('MIN_LENGTH')) {
+    <mat-icon class="min" [matTooltip]="('dynamicForm.validator.minLength' | translate) + ' : ' + getMinLength()"
+      [attr.aria-label]="('dynamicForm.validator.minLength' | translate) + ' : ' + getMinLength()" role="img"
+      tabindex="0">south</mat-icon>
+    }
+    @if (getValidator('MAX_LENGTH')) {
+    <mat-icon class="max" [matTooltip]="('dynamicForm.validator.maxLength' | translate) + ' : ' + getMaxLength()"
+      [attr.aria-label]="('dynamicForm.validator.maxLength' | translate) + ' : ' + getMaxLength()" role="img"
+      tabindex="0">north</mat-icon>
+    }
+    @if (getValidator('MIN')) {
+    <mat-icon class="min" [matTooltip]="('dynamicForm.validator.min' | translate) + ' : ' + getMin()"
+      [attr.aria-label]="('dynamicForm.validator.min' | translate) + ' : ' + getMin()" role="img"
+      tabindex="0">south</mat-icon>
+    }
+    @if (getValidator('MAX')) {
+    <mat-icon class="max" [matTooltip]="('dynamicForm.validator.max' | translate) + ' : ' + getMax()"
+      [attr.aria-label]="('dynamicForm.validator.max' | translate) + ' : ' + getMax()" role="img"
+      tabindex="0">north</mat-icon>
+    }
+    @if (field.type === 'ENUM' || field.type === 'FILE') {
+    @if (isMulti()) {
+    <mat-icon class="multi" [matTooltip]="'dynamicForm.validator.multi' | translate"
+      [attr.aria-label]="'dynamicForm.validator.multi' | translate" role="img" tabindex="0">grid_on</mat-icon>
+    } @else {
+    <mat-icon class="single" [matTooltip]="'dynamicForm.validator.single' | translate"
+      [attr.aria-label]="'dynamicForm.validator.single' | translate" role="img" tabindex="0">grid_off</mat-icon>
+    }
+    }
+    @if (field.type === 'FILE' && getValidator('MAX_FILE_SIZE')) {
+    <mat-icon class="max-file-size"
+      [matTooltip]="('dynamicForm.validator.maxFileSize' | translate) + ' : ' + ((getMaxFileSize() ?? 0) | fileSize)"
+      [attr.aria-label]="('dynamicForm.validator.maxFileSize' | translate) + ' : ' + ((getMaxFileSize() ?? 0) | fileSize)"
+      role="img" tabindex="0">description</mat-icon>
+    }
+    @if (field.type === 'FILE' && options.length) {
+    <mat-icon class="extensions"
+      [matTooltip]="('dynamicForm.validator.extensions' | translate) + ' :\n' + acceptedExtensions"
+      [attr.aria-label]="('dynamicForm.validator.extensions' | translate) + ' : ' + acceptedExtensions"
+      matTooltipClass="extensions-tooltip" role="img" tabindex="0">interests</mat-icon>
+    }
+    @if (field.readOnly) {
+    <mat-icon class="readonly" [matTooltip]="'dynamicForm.validator.readonly' | translate"
+      [attr.aria-label]="'dynamicForm.validator.readonly' | translate" role="img" tabindex="0">visibility</mat-icon>
+    }
+  </div>
+  @if (field.help) {
+  <p class="help">{{ field.help }}</p>
+  }
+  <div class="field-container" [class.field-container-error]="error">
+    @if (field.type === 'STRING') {
+    <input [appFieldBase]="field" type="text" [value]="value" (valueChange)="value = $event; valueChange.emit($event)"
+      [attr.minlength]="getMinLength()" [attr.maxlength]="getMaxLength()" />
+    }
+    @else if (field.type === 'TEXTAREA') {
+    <textarea [appFieldBase]="field" [value]="value" (valueChange)="value = $event; valueChange.emit($event)"
+      [attr.minlength]="getMinLength()" [attr.maxlength]="getMaxLength()"></textarea>
+    }
+    @else if (field.type === 'INTEGER') {
+    <input [appFieldBase]="field" type="number" [value]="value" (valueChange)="value = $event; valueChange.emit($event)"
+      step="1" [attr.min]="getMin()" [attr.max]="getMax()" (keydown)="preventDecimal($event)" />
+    }
+    @else if (field.type === 'FLOAT') {
+    <input [appFieldBase]="field" type="number" [value]="value" (valueChange)="value = $event; valueChange.emit($event)"
+      step="1" [attr.min]="getMin()" [attr.max]="getMax()" />
+    }
+    @else if (field.type === 'DATE') {
+    <input [appFieldBase]="field" type="date" [value]="value"
+      (valueChange)="value = $event; valueChange.emit($event)" />
+    }
+    @else if (field.type === 'DATETIME') {
+    <input [appFieldBase]="field" type="datetime-local" [value]="value"
+      (valueChange)="value = $event; valueChange.emit($event)" />
+    }
+    @else if (field.type === 'BOOLEAN') {
+    <label class="toggle" [class.field-item-disabled]="field.readOnly">
+      <input type="checkbox" class="input" [id]="field.name" [name]="field.name"
+        [checked]="value === true || value === 'true'" [disabled]="field.readOnly" (change)="onBooleanChange($event)" />
+      <span class="track"><span class="thumb"></span></span>
+    </label>
+    }
+    @else if (field.type === 'ENUM') {
+    <mat-form-field [class.field-item-disabled]="field.readOnly">
+      <mat-select [id]="field.name" [placeholder]="field.placeholder ?? ('dynamicForm.display.placeholder' | translate)"
+        [disabled]="field.readOnly" [value]="isMulti() ? enumValue : (enumValue.length ? enumValue[0] : null)"
+        (selectionChange)="onEnumChange($event.value)" [multiple]="isMulti()">
+        <mat-select-trigger>{{ enumTriggerText }}</mat-select-trigger>
+        @if (!isMulti()) {
+        <mat-option [value]="null" class="empty-option">{{ field.placeholder ?? ('dynamicForm.display.placeholder' |
+          translate)
+          }}</mat-option>
+        }
+        @for (option of options; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    }
+    @else if (field.type === 'DICTIONARY_STRING' || field.type === 'DICTIONARY_TEXTAREA' || field.type ===
+    'DICTIONARY_TEXTAREA_RICH') {
+    <app-dictionary [entries]="dictEntries" [fieldType]="$any(field.type)" [readOnly]="field.readOnly"
+      [placeholder]="field.placeholder" [minLength]="getMinLength()" [maxLength]="getMaxLength()"
+      [required]="isRequired()" [langOptions]="options" [fieldName]="field.name" (valueChange)="onDictChange($event)" />
+    }
+    @else if (field.type === 'FILE') {
+    <app-file [files]="fileValues" [readOnly]="field.readOnly" [multi]="isMulti()" [required]="isRequired()"
+      [fieldName]="field.name" [maxFileSize]="getMaxFileSize()" [acceptedTypes]="options"
+      (valueChange)="onFileChange($event)" />
+    }
+    @else if (field.type === 'MEDIA') {
+    <app-media [values]="mediaValues" [readOnly]="field.readOnly" [multi]="isMulti()" [placeholder]="field.placeholder"
+      [mediaType]="mediaType" [interfaceContractData]="$any(rawData)" (valueChange)="onMediaChange($event)" />
+    }
+    @else if (field.type === 'MAP') {
+    <app-map [value]="mapValue" [readOnly]="field.readOnly" (valueChange)="onMapChange($any($event))" />
+    }
+  </div>
+  @if (error) {
+  <div class="field-error">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <p>{{ error }}</p>
+  </div>
+  }
+</div>

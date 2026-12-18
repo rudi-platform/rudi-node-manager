@@ -447,41 +447,6 @@
           "response": []
         },
         {
-          "name": "GET console url",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Get Rudi console URL\", () => {",
-                  "    pm.expect(pm.response.code).to.eql(200);",
-                  "    const responseStr = codec.streamToString(pm.response)",
-                  "    pm.expect(responseStr).to.match(/^https?\\:\\/\\/[\\w\\:\\.\\-\\/]+/)",
-                  "});",
-                  ""
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "protocolProfileBehavior": {
-            "disableCookies": false
-          },
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{pmBackUrl}}/api/front/form-url",
-              "host": ["{{pmBackUrl}}"],
-              "path": ["api", "front", "form-url"]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Get media URL",
           "event": [
             {

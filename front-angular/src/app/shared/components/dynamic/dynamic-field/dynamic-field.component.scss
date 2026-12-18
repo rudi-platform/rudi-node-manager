@@ -1,0 +1,251 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+:host {
+  display: contents;
+}
+
+::ng-deep .ck-powered-by-balloon {
+  display: none !important;
+}
+
+::ng-deep .mat-mdc-tooltip.extensions-tooltip .mdc-tooltip__surface {
+  max-height: 300px;
+  min-width: 250px;
+  overflow-y: auto;
+  white-space: pre-line;
+  text-align: left;
+}
+
+::ng-deep .empty-option {
+  color: $text-dark;
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  width: calc(50% - 20px);
+
+  &--full {
+    width: 100%;
+  }
+
+  &.hidden {
+    display: none;
+  }
+
+  .field-error {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      line-height: 16px;
+      color: $error-color;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12px;
+      color: $error-color;
+    }
+  }
+
+  .label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+
+    p {
+      margin: 0;
+      font-weight: 500;
+      font-size: 15px;
+      color: $text-dark;
+      font-family: "Montserrat";
+    }
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      line-height: 16px;
+
+      &.required {
+        color: red;
+      }
+
+      &.readonly {
+        color: dodgerblue;
+      }
+
+      &.min,
+      &.max {
+        color: limegreen;
+      }
+
+      &.multi,
+      &.single {
+        color: mediumpurple;
+      }
+
+      &.max-file-size {
+        color: orange;
+      }
+
+      &.extensions {
+        color: darkturquoise;
+      }
+    }
+  }
+
+  .help {
+    margin: 0;
+    font-weight: 400;
+    font-size: 13px;
+    color: $text-dark;
+    font-family: "Montserrat";
+    opacity: 0.7;
+  }
+
+  .field-container {
+    width: 100%;
+
+    .field-item-disabled {
+      cursor: not-allowed !important;
+    }
+
+    .field-item {
+      border: 1px solid $border-color;
+      background-color: $background-color;
+      width: 100%;
+      border-radius: 10px;
+      min-height: 38px;
+      box-sizing: border-box;
+      padding: 8px 12px;
+      transition: border-color 0.25s ease;
+      outline: none;
+
+      &:hover:not(.field-item-disabled) {
+        border-color: $primary-color;
+      }
+
+      &:focus:not(.field-item-disabled),
+      &:focus-within:not(.field-item-disabled) {
+        border-color: $secondary-color;
+      }
+
+      &::placeholder {
+        color: #aaa;
+        font-size: 15px;
+        font-family: "Montserrat";
+        font-weight: 400;
+      }
+
+      &.field-item-textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+    }
+
+    mat-form-field {
+      ::ng-deep .mat-mdc-text-field-wrapper {
+        height: 38px !important;
+        border-radius: 10px !important;
+        padding-left: 12px !important;
+
+        span {
+          font-family: "Montserrat" !important;
+        }
+      }
+
+      ::ng-deep .mat-mdc-form-field-flex,
+      ::ng-deep .mat-mdc-select-trigger {
+        height: 38px !important;
+      }
+    }
+
+    .toggle {
+      display: flex;
+      width: fit-content;
+      align-items: center;
+      cursor: pointer;
+      height: 38px;
+
+      .input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+      }
+
+      .track {
+        position: relative;
+        width: 75px;
+        height: 30px;
+        padding: 4px 0;
+        background: $deepground-color;
+        border: 1px solid $border-color;
+        box-sizing: border-box;
+        border-radius: 999px;
+        transition:
+          background 0.25s,
+          border-color 0.25s ease;
+      }
+
+      .thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 40px;
+        height: 22px;
+        background: $background-color;
+        border: 1px solid $border-color;
+        border-radius: 999px;
+        transition: transform 0.25s;
+      }
+
+      .input:checked + .track {
+        background: #17d517;
+
+        .thumb {
+          transform: translateX(27px);
+        }
+      }
+
+      &:focus-within .track {
+        border-color: $secondary-color;
+      }
+
+      &:hover:not(.field-item-disabled) .track {
+        border-color: $primary-color;
+      }
+    }
+  }
+
+  .field-container-error {
+    .field-item {
+      border-color: $error-color !important;
+    }
+
+    mat-form-field ::ng-deep .mat-mdc-text-field-wrapper {
+      outline: 1px solid $error-color;
+    }
+
+    .toggle .track {
+      border-color: $error-color;
+    }
+
+    ::ng-deep app-media .media-section,
+    ::ng-deep app-media .media-compact {
+      border-color: $error-color;
+    }
+  }
+}

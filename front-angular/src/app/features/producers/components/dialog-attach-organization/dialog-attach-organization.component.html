@@ -1,0 +1,56 @@
+<app-dialog [data]="dialogData" [onCancel]="handleCancel.bind(this)">
+  <div class="container">
+    <form class="search-form" (ngSubmit)="search()">
+      <div class="field">
+        <label for="attachSearchId">{{ 'organizations.attach.idLabel' | translate }}</label>
+        <div class="search-input">
+          <input id="attachSearchId" name="searchId" type="text" [(ngModel)]="searchId"
+            [placeholder]="'organizations.attach.idPlaceholder' | translate" />
+          <app-button icon="search" variant="secondary" [ariaLabel]="'organizations.search' | translate"
+            (clicked)="search()" />
+        </div>
+        <small>{{ 'organizations.attach.idHint' | translate }}</small>
+      </div>
+      <div class="field">
+        <label for="attachSearchName">{{ 'organizations.attach.nameLabel' | translate }}</label>
+        <div class="search-input">
+          <input id="attachSearchName" name="searchName" type="text" [(ngModel)]="searchName"
+            [placeholder]="'organizations.attach.namePlaceholder' | translate" />
+          <app-button icon="search" variant="secondary" [ariaLabel]="'organizations.search' | translate"
+            (clicked)="search()" />
+        </div>
+        <small>{{ 'organizations.attach.nameHint' | translate }}</small>
+      </div>
+      <button type="submit" class="sr-only" tabindex="-1">{{ 'organizations.search' | translate }}</button>
+    </form>
+
+    @if (searched) {
+    <h3>{{ 'organizations.attach.results' | translate }}</h3>
+    @for (organization of results; track organization.organization_id) {
+    <div class="result">
+      <div class="result-header">
+        <span class="result-name">{{ organization.organization_name }}</span>
+        <div class="result-actions">
+          @if (organization.organization_status) {
+          <span class="badge">{{ 'organizations.statusOrganization.' + organization.organization_status.toLowerCase() | translate }}</span>
+          }
+          <app-button icon="add" [text]="'organizations.attach.request' | translate" variant="secondary" size="s"
+            (clicked)="confirmAttach(organization)" />
+        </div>
+      </div>
+      <div class="result-body">
+        <p><span class="label">{{ 'organizations.attach.idLabelShort' | translate }} :</span> {{ organization.organization_id }}</p>
+        @if (organization.organization_summary) {
+        <p><span class="label">{{ 'organizations.table.description' | translate }} :</span> {{ organization.organization_summary }}</p>
+        }
+        @if (organization.organization_address) {
+        <p><span class="label">{{ 'organizations.table.address' | translate }} :</span> {{ organization.organization_address }}</p>
+        }
+      </div>
+    </div>
+    } @empty {
+    <p class="empty">{{ 'organizations.attach.empty' | translate }}</p>
+    }
+    }
+  </div>
+</app-dialog>

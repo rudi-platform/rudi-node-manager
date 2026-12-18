@@ -1,7 +1,7 @@
 const mod = 'roleCheck'
 
 import { dbGetUserRolesByUsername } from '../database/database.js'
-import { ROLE_ALL, ROLE_SU } from '../database/scripts/initDatabase.js'
+import { ROLE_ALL, ROLE_SU } from '../database/scripts/databaseConstants.js'
 import { BadRequestError, ForbiddenError } from './errors.js'
 import { getContext, logE, sysWarn } from './logger.js'
 import { logout } from './secu.js'
@@ -40,11 +40,11 @@ export function checkRolePerm(expectedRoles) {
           }
         }
       })
-      .catch((err) => {
+      .catch(async (err) => {
         // log.d(mod, fun, 'CATCH')
         if (err?.statusCode === 401 && `${err?.message}`.startsWith('User not found')) {
           logE(mod, fun, 'Deleted user?')
-          return logout(req, reply)
+          return await logout(req, reply)
         }
         logE(mod, fun, err)
         return reply.status(403).json(new ForbiddenError(`Admin validation required for user '${username}'`))

@@ -1,0 +1,273 @@
+{
+  "dwnl": {
+    "parameterDefaults": [],
+    "allowCustomFields": false
+  },
+  "gdata": {
+    "parameterDefaults": [],
+    "allowCustomFields": false
+  },
+  "tpbc": {
+    "parameterDefaults": [],
+    "allowCustomFields": false
+  },
+  "wfs": {
+    "parameterDefaults": [
+      {
+        "key": "versions",
+        "type": "String",
+        "usage": "La version du service WFS supportée. (Valeur de la forme X.Y.Z)",
+        "required": true,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "layer",
+        "type": "String",
+        "usage": "Le nom de la couche concernée par le média. Il est possible ici de mettre une liste de couches séparées par des virgules. (Exemple : app:sv_sitorg_administration)",
+        "required": true,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "default_crs",
+        "type": "String",
+        "usage": "Système de référence spatial utilisé pour la projection. Il correspond au paramètre SRS ou CRS en fonction de la version. (Valeur de la forme EPSG:nnn)",
+        "required": true,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "other_crss",
+        "type": "String",
+        "usage": "Système de référence spatial utilisé pour la projection. Il correspond au paramètre SRS ou CRS en fonction de la version. (Valeur de la forme EPSG:nnn)",
+        "required": false,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "formats",
+        "type": "Enum",
+        "usage": "Correspond à l'attribut outputformat.",
+        "required": true,
+        "isMultiple": true,
+        "values": [
+          "application/json",
+          "GML2",
+          "GML3"
+        ]
+      },
+      {
+        "key": "max_features",
+        "type": "Number",
+        "usage": "Le nombre d'éléments maximum retourné par la requête",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "cql_filter",
+        "type": "String",
+        "usage": "Filtrage des données de la couche.",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      }
+    ],
+    "allowCustomFields": false
+  },
+  "wms": {
+    "parameterDefaults": [
+      {
+        "key": "versions",
+        "type": "String",
+        "usage": "La version du service WMS supportée. (Valeur de la forme X.Y.Z)",
+        "required": true,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "layer",
+        "type": "String",
+        "usage": "Le nom de la couche concernée par le média. Il est possible ici de mettre une liste de couches séparées par des virgules. (Exemple : app:sv_sitorg_administration)",
+        "required": true,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "default_crs",
+        "type": "String",
+        "usage": "Système de référence spatial utilisé pour la projection. Il correspond au paramètre SRS ou CRS en fonction de la version. (Valeur de la forme EPSG:nnn)",
+        "required": true,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "other_crss",
+        "type": "String",
+        "usage": "Système de référence spatial utilisé pour la projection. Il correspond au paramètre SRS ou CRS en fonction de la version. (Valeur de la forme EPSG:nnn)",
+        "required": false,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "formats",
+        "type": "String",
+        "usage": "Format de sortie des images. (Valeur similaire à un type Mime)",
+        "required": true,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "styles",
+        "type": "String",
+        "usage": "Le nom du style à utiliser pour la couche. Il est possible ici de mettre une liste de couches séparées par des virgules. Si le paramètre est absent, le style par défaut configuré sur le serveur cartographique est utilisé",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "bg_color",
+        "type": "String",
+        "usage": "Couleur de fond de l'image",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "transparent",
+        "type": "Boolean",
+        "usage": "Transparence de l'image. Valeur par défaut à TRUE pour pouvoir afficher l'image sur un fond de plan",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "cql_filter",
+        "type": "String",
+        "usage": "Filtrage des données de la couche. Ce paramètre est spécifique GeoServer",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      }
+    ],
+    "allowCustomFields": false
+  },
+  "wmts": {
+    "parameterDefaults": [
+      {
+        "key": "versions",
+        "type": "String",
+        "usage": "La version du service WMS supportée. (Valeur de la forme X.Y.Z)",
+        "required": true,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "layer",
+        "type": "String",
+        "usage": "Le nom de la couche concernée par le média. Il est possible ici de mettre une liste de couches séparées par des virgules. (Exemple : app:sv_sitorg_administration)",
+        "required": true,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "default_crs",
+        "type": "String",
+        "usage": "Système de référence spatial utilisé pour la projection. Il correspond au paramètre SRS ou CRS en fonction de la version. (Valeur de la forme EPSG:nnn)",
+        "required": true,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "other_crss",
+        "type": "String",
+        "usage": "Système de référence spatial utilisé pour la projection. Il correspond au paramètre SRS ou CRS en fonction de la version. (Valeur de la forme EPSG:nnn)",
+        "required": false,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "formats",
+        "type": "String",
+        "usage": "Format de sortie des images. (Valeur similaire à un type Mime)",
+        "required": true,
+        "isMultiple": true,
+        "values": []
+      },
+      {
+        "key": "styles",
+        "type": "String",
+        "usage": "Le nom du style à utiliser pour la couche. Il est possible ici de mettre une liste de couches séparées par des virgules. Si le paramètre est absent, le style par défaut configuré sur le serveur cartographique est utilisé",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "bg_color",
+        "type": "String",
+        "usage": "Couleur de fond de l'image",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "transparent",
+        "type": "Boolean",
+        "usage": "Transparence de l'image. Valeur par défaut à TRUE pour pouvoir afficher l'image sur un fond de plan",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "cql_filter",
+        "type": "String",
+        "usage": "Filtrage des données de la couche. Ce paramètre est spécifique GeoServer",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "matrix_set",
+        "type": "String",
+        "usage": "Information permettant de calculer la matrice des grilles de tuile. (Exemple : EPSG:3857)",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "max_zoom",
+        "type": "Number",
+        "usage": "Information permettant de calculer la matrice des grilles de tuile",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      },
+      {
+        "key": "get_capilities_url",
+        "type": "String",
+        "usage": "URL permettant de retrouver les capabilities et donc d'extraire les <TileMatrixSetLink> nécessaires. (Exemple : https://public.sig.rennesmetropole.fr/geowebcache/service/wmts?REQUEST=getcapabilities)",
+        "required": false,
+        "isMultiple": false,
+        "values": []
+      }
+    ],
+    "allowCustomFields": false
+  },
+  "custom": {
+    "parameterDefaults": [],
+    "allowCustomFields": true
+  },
+  "dwnl_temporal": {
+    "parameterDefaults": [],
+    "allowCustomFields": false
+  },
+  "dwnl_spacial": {
+    "parameterDefaults": [],
+    "allowCustomFields": false
+  },
+  "dwnl_temporal_spacial": {
+    "parameterDefaults": [],
+    "allowCustomFields": false
+  }
+}

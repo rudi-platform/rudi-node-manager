@@ -1,0 +1,43 @@
+<app-dialog [data]="dialogData" [loading]="isSubmitting" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
+  <form #organizationForm="ngForm" class="form">
+    @if (isPortalUpdate) {
+    <p class="info-message">{{ 'organizations.dialog.manage.updateRequestInfo' | translate }}</p>
+    }
+    <app-form-input [label]="'organizations.table.id' | translate" name="organization_id" type="text"
+      [(model)]="organization_id" [placeholder]="'organizations.table.id' | translate"
+      [required]="true" [readonly]="data.mode === 'edit'"></app-form-input>
+    <app-form-input [label]="'organizations.table.name' | translate" name="organization_name" type="text"
+      [(model)]="organization_name" [placeholder]="'organizations.table.name' | translate"
+      [required]="true"></app-form-input>
+    <app-form-input [label]="'organizations.table.caption' | translate" name="organization_caption" type="text"
+      [(model)]="organization_caption" [placeholder]="'organizations.table.caption' | translate"
+      [required]="false"></app-form-input>
+    <app-form-input [label]="'organizations.table.address' | translate" name="organization_address" type="text"
+      [(model)]="organization_address" [placeholder]="'organizations.table.address' | translate"
+      [required]="false"></app-form-input>
+    @if (confService.isPortalConnected()) {
+    @if (data.mode === 'edit' && currentImageUrl && !organizationImage) {
+    <div class="current-image">
+      <p>{{ 'organizations.dialog.manage.currentImage' | translate }}</p>
+      <img [src]="currentImageUrl" [attr.alt]="'organizations.table.logoOf' | translate: { name: organization_name }" />
+    </div>
+    }
+    <app-image-upload [label]="'organizations.table.image' | translate"
+      [file]="organizationImage" (fileChange)="organizationImage = $event" />
+    <app-form-input [label]="'organizations.table.url' | translate" name="organization_url" type="url"
+      [(model)]="organization_url" [placeholder]="'organizations.placeholder.url' | translate" [required]="false"></app-form-input>
+    <app-form-input [label]="'organizations.table.email' | translate" name="organization_email" type="email"
+      [(model)]="organization_email" [placeholder]="'organizations.placeholder.email' | translate" [required]="false"></app-form-input>
+    <app-form-input [label]="'organizations.table.phone' | translate" name="organization_phone" type="tel"
+      [(model)]="organization_phone" [placeholder]="'organizations.placeholder.phone' | translate" [required]="false"></app-form-input>
+    }
+    <app-textarea [label]="'organizations.table.description' | translate" name="organization_summary"
+      [(model)]="organization_summary" [placeholder]="'organizations.table.description' | translate"
+      [required]="false"></app-textarea>
+    @if (isPortalUpdate) {
+    <app-textarea [label]="'organizations.table.updateMessage' | translate" name="organization_update_message"
+      [(model)]="organization_update_message" [placeholder]="'organizations.placeholder.updateMessage' | translate"
+      [required]="false"></app-textarea>
+    }
+  </form>
+</app-dialog>

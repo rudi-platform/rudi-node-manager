@@ -1,0 +1,30 @@
+@use "./constantes" as *;
+@use "./material/matSnackbar.scss" as *;
+@use "./material/matMenu.scss" as *;
+@use "./material/matDialog.scss" as *;
+@use "./material/matSelect.scss" as *;
+@use "../fonts/Montserrat/Montserrat.css";
+@use "../fonts/MaterialIcons/MaterialIcons.css";
+@import "@angular/material/prebuilt-themes/deeppurple-amber.css";
+@import "ckeditor5/ckeditor5.css";
+
+body,
+html {
+  padding: 0;
+  margin: 0;
+  background-color: $background-color;
+  font-family: "Montserrat";
+  background-color: $deepground-color;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

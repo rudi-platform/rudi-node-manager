@@ -4,6 +4,7 @@
 // External dependencies
 // -------------------------------------------------------------------------------------------------
 import { execSync } from 'child_process'
+import { readFileSync } from 'fs'
 import minimist from 'minimist'
 
 const _argv = minimist(process.argv.slice(2), { string: ['hash', 'tag', 'su'] })
@@ -160,7 +161,23 @@ export const getBackOptions = (opt, altValue) => {
   return BACK_OPTIONS[opt] ?? altValue
 }
 
-export const getAppTag = () => getBackOptions(OPT_APP_TAG, '')
+/**
+ * Retrieve the version declared in the manager package.json
+ * @return {String} The package version, or undefined
+ */
+const getPackageVersion = () => {
+  try {
+    let version = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf-8')).version ?? ''
+    if (version) {
+      return `v${version}`
+    }
+    return undefined
+  } catch {
+    return undefined
+  }
+}
+
+export const getAppTag = () => getPackageVersion() ?? getBackOptions(OPT_APP_TAG, '')
 
 export function getHash() {
   let gitHash = getBackOptions(OPT_GIT_HASH)

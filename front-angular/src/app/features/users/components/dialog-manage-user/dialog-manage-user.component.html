@@ -1,0 +1,11 @@
+<app-dialog [data]="dialogData" [onConfirm]="handleConfirm.bind(this)" [onCancel]="handleCancel.bind(this)">
+  <form #userForm="ngForm" class="form">
+    <app-form-input [label]="'common.form.name' | translate" name="username" type="text" [(model)]="username"
+      [placeholder]="'common.form.name' | translate" [required]="true"></app-form-input>
+    <app-form-input [label]="'common.form.email' | translate" name="email" type="email" [(model)]="email"
+      [placeholder]="'common.form.email' | translate" [required]="true"></app-form-input>
+    <app-select [label]="'users.dialog.manage.rolesLabel' | translate" [options]="roleOptions" [model]="rolesModel"
+      (modelChange)="onRolesChange($event)" [placeholder]="'users.dialog.manage.rolesPlaceholder' | translate"
+      [required]="true" />
+  </form>
+</app-dialog>

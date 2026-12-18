@@ -1,0 +1,28 @@
+<div class="item">
+  @if (label) {
+  <label for="image-upload">{{ label }}</label>
+  }
+  <div class="file-section">
+    @if (file) {
+    <div class="file-item">
+      <img class="preview" [src]="previewUrl" [alt]="file.name" />
+      <span class="name">{{ file.name }}</span>
+      <div class="infos">
+        <span class="size">{{ file.size | fileSize }}</span>
+        <app-button icon="close" size="s" variant="outline" [ariaLabel]="'common.form.imageRemove' | translate"
+          (clicked)="remove()"></app-button>
+      </div>
+    </div>
+    } @else {
+    @if (confService.currentConf; as config) {
+    <div class="field-item-file">
+      <input type="file" id="image-upload" [accept]="config.organizationImage.types.join(',')" (change)="onFileChange($event, config.organizationImage)" />
+      <div class="upload">
+        <mat-icon aria-hidden="true">image</mat-icon>
+        <p>{{ 'common.form.imageUpload' | translate }}</p>
+      </div>
+    </div>
+    }
+    }
+  </div>
+</div>

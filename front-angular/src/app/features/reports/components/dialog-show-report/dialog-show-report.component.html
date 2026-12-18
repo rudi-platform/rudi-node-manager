@@ -1,0 +1,41 @@
+<app-dialog [data]="dialogData" [onCancel]="handleCancel.bind(this)">
+  <div class="container">
+    <div class="title">
+      <p>{{ data.report.resource_title }}</p>
+    </div>
+    <div class="item">
+      <p class="label">{{ 'reports.table.id' | translate }}</p>
+      <p class="content">{{ data.report.report_id }}</p>
+    </div>
+    @if (data.report.resource_id) {
+    <div class="item">
+      <p class="label">{{ 'reports.table.resource_id' | translate }}</p>
+      <p class="content">{{ data.report.resource_id }}</p>
+    </div>
+    }
+    @if (data.report.comment) {
+    <div class="item">
+      <p class="label">{{ 'reports.detail.comment' | translate }}</p>
+      <p class="content">{{ data.report.comment }}</p>
+    </div>
+    }
+    <div class="item">
+      <p class="label">{{ ((data.report.integration_errors?.length ?? 0) > 1 ? 'reports.detail.errors' : 'reports.detail.error') | translate }}</p>
+      @if (data.report.integration_errors?.length) {
+      <div class="errors">
+        @for (error of data.report.integration_errors; track error._id) {
+        <div class="error">
+          <div class="error-code">
+            <span>{{ error.error_code }}</span>
+            <span>{{ error._id }}</span>
+          </div>
+          <span class="error-message">{{ error.error_message }}</span>
+        </div>
+        }
+      </div>
+      } @else {
+      <p class="content">{{ 'reports.detail.noErrors' | translate }}</p>
+      }
+    </div>
+  </div>
+</app-dialog>

@@ -1,3 +1,5 @@
+import { Token } from '../oauth2/model/token.js'
+
 const mod = 'db'
 
 // -------------------------------------------------------------------------------------------------
@@ -22,7 +24,8 @@ import {
   statusOK,
   UnauthorizedError,
 } from '../utils/errors.js'
-import { getContext, logD, logE, logI, logV, sysInfo } from '../utils/logger.js'
+import { getContext, logD, logE, logI, logV, logW, sysInfo } from '../utils/logger.js'
+import { TBL_USER_ROLES, TBL_USERS, TBL_ROLES, TBL_TOKENS } from './scripts/databaseConstants.js'
 
 logD('node:sqlite (SQLite VERSION):', process.versions.sqlite)
 
@@ -30,10 +33,6 @@ logD('node:sqlite (SQLite VERSION):', process.versions.sqlite)
 // Constants
 // -------------------------------------------------------------------------------------------------
 const DB_FILE = getDbPath()
-
-export const TBL_USERS = 'Users'
-export const TBL_ROLES = 'Roles'
-export const TBL_USER_ROLES = 'User_Roles'
 
 // -------------------------------------------------------------------------------------------------
 // Functions
@@ -553,5 +552,136 @@ export async function dbUpdateUserRoles(openedDb, userInfo) {
   } catch (err) {
     logE(mod, fun, `(dbUpdateUserRoles) ERR: ${err}`)
     throw new RudiError(err)
+  }
+}
+
+export async function dbSaveToken(openedDb, token) {
+  if ((token?.userId !== 0 && !token?.userId) || !token.token || !token.expiresAt || !token.issuer) {
+    throw new BadRequestError(`Input parameter 'token' must contain userId, token, expiresAt and issuer`)
+  }
+  const db = openedDb ?? dbOpen()
+  try {
+    db.prepare(`INSERT INTO ${TBL_TOKENS}(userId,token,expiresAt,issuer) VALUES(?,?,?,?)`).run(
+      token.userId,
+      token.token,
+      token.expiresAt,
+      token.issuer
+    )
+    sysInfo(
+      mod,
+      'dbSaveToken',
+      `(${TBL_TOKENS}) A token was saved for userId ${token.userId}`,
+      getContext(null, { opType: 'post_token' })
+    )
+    const row = db.prepare(`SELECT * FROM ${TBL_TOKENS} where userId = ? AND token = ?`).get(token.userId, token.token)
+    return {
+      userId: row.userId,
+      token: row.token,
+      expiresAt: row.expiresAt,
+      issuer: row.issuer,
+    }
+  } catch (err) {
+    logE(mod, 'dbSaveToken', err.message)
+    throw err
+  } finally {
+    if (!openedDb) {
+      dbClose(db)
+    }
+  }
+}
+
+export async function dbRetrieveToken(openedDb, refreshToken) {
+  const fun = 'getToken'
+  const db = openedDb ?? dbOpen()
+  try {
+    const row = db.prepare(`SELECT * FROM ${TBL_TOKENS} WHERE token = ?`).get(refreshToken)
+    if (!row) {
+      throw new UnauthorizedError(`Token not found: ${refreshToken}`)
+    }
+    return new Token({
+      id: row.id,
+      userId: row.userId,
+      issuer: row.issuer,
+      token: row.token,
+      expiresAt: row.expiresAt,
+    })
+  } catch (err) {
+    logE(mod, fun, err.message)
+    throw err
+  } finally {
+    if (!openedDb) dbClose(db)
+  }
+}
+
+export async function dbUpdateToken(openedDb, token, previousToken) {
+  const fun = 'dbUpdateToken'
+  if ((token?.userId !== 0 && !token?.userId) || !token.token || !token.expiresAt || !token.issuer) {
+    throw new BadRequestError(`Input parameter 'token' must contain userId, token, expiresAt and issuer`)
+  }
+  const db = openedDb ?? dbOpen()
+  try {
+    // target token by its userId, previous token and issuer, then update its token and expiresAt
+    const row = db
+      .prepare(`UPDATE ${TBL_TOKENS} SET token = ?, expiresAt = ? WHERE userId = ? AND token = ? AND issuer = ?`)
+      .run(token.token, token.expiresAt, token.userId, previousToken, token.issuer)
+    if (row.changes === 0) {
+      throw new UnauthorizedError(`Token not found for userId: ${token.userId}`)
+    }
+    sysInfo(
+      mod,
+      fun,
+      `(${TBL_TOKENS}) Token updated for userId ${token.userId}`,
+      getContext(null, { opType: 'put_token' })
+    )
+  } catch (err) {
+    logE(mod, fun, err.message)
+    throw err
+  } finally {
+    if (!openedDb) {
+      dbClose(db)
+    }
+  }
+}
+
+export async function dbDeleteToken(openedDb, token, issuer) {
+  const fun = 'dbDeleteToken'
+  const db = openedDb ?? dbOpen()
+  try {
+    if (!token || !issuer) {
+      logW(mod, fun, 'Token and issuer must be provided')
+      throw new UnauthorizedError(`Token and issuer must be provided`)
+    }
+
+    db.prepare(`DELETE FROM ${TBL_TOKENS} WHERE token = ? AND issuer = ?`).run(token, issuer)
+  } catch (err) {
+    logE(mod, fun, err.message)
+    throw err
+  } finally {
+    if (!openedDb) {
+      dbClose(db)
+    }
+  }
+}
+
+export async function deleteExpiredTokens(openedDb) {
+  const fun = 'deleteExpiredTokens'
+  const db = openedDb ?? dbOpen()
+  try {
+    const now = Math.floor(Date.now() / 1000) // current time in seconds
+    const result = db.prepare(`DELETE FROM ${TBL_TOKENS} WHERE expiresAt <= ?`).run(now)
+    sysInfo(
+      mod,
+      fun,
+      `(${TBL_TOKENS}) ${result.changes} expired tokens deleted`,
+      getContext(null, { opType: 'delete_expired_tokens' })
+    )
+    return { deletedCount: result.changes }
+  } catch (err) {
+    logE(mod, fun, err.message)
+    throw err
+  } finally {
+    if (!openedDb) {
+      dbClose(db)
+    }
   }
 }

@@ -1,0 +1,25 @@
+[
+  {
+    "name": "lemon",
+    "label": "OAuth2 LemonLDAP::NG",
+    "description": "External OAuth2 authenticator for LemonLDAP::NG",
+    "viewSettings": {
+      "isolated": true,
+      "iconUrl": "classpath:/authenticators/oauth2-lemon.png"
+    },
+    "serverUrl": "http://...",
+    "redirectUrl": "https://.../login/oauth2/code/",
+    "clientId": "clientId",
+    "clientSecret": "clientSecret",
+    "authorizationGrantType": "authorization_code",
+    "scope": "openid,profile,email,node_profile",
+    "provider": {
+      "authorizationUri": "${serverUrl}/oauth2/authorize",
+      "tokenUri": "${serverUrl}/oauth2/token",
+      "userInfoUri": "${serverUrl}/oauth2/userinfo",
+      "jwkSetUri": "${serverUrl}/oauth2/jwks",
+      "userNameAttribute": "sub",
+      "roleConvertExpression": "rudi_rm_(a-zA-Z0-9_\\-]+)"
+    }
+  }
+]

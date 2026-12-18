@@ -1,0 +1,75 @@
+<header class="app-header-container">
+  <div class="app-header">
+    <a [routerLink]="'/'" class="logo">
+      <img src="assets/logo.svg" alt="Logo RUDI" />
+    </a>
+
+    <nav class="nav-menu">
+      <ul>
+        @if (auth.isLogged()) {
+        <li>
+          <a [routerLink]="'/'" routerLinkActive="active" class="header-item">
+            <mat-icon aria-hidden="true">home</mat-icon>
+            <span>{{ 'header.menu.catalogue' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a [routerLink]="'/licences'" routerLinkActive="active" class="header-item">
+            <mat-icon aria-hidden="true">view_list</mat-icon>
+            <span>{{ 'header.menu.licence' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a [routerLink]="'/producers'" routerLinkActive="active" class="header-item">
+            <mat-icon aria-hidden="true">folder</mat-icon>
+            <span>{{ 'header.menu.producteurs' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <a [routerLink]="'/contacts'" routerLinkActive="active" class="header-item">
+            <mat-icon aria-hidden="true">person</mat-icon>
+            <span>{{ 'header.menu.contacts' | translate }}</span>
+          </a>
+        </li>
+        <li>
+          <button mat-button [matMenuTriggerFor]="menuAdmin" class="header-item">
+            <mat-icon aria-hidden="true">verified_user</mat-icon>
+            <span>{{ 'header.menu.admin.title' | translate }}</span>
+            <mat-icon aria-hidden="true" class="arrowDropDown">arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #menuAdmin="matMenu">
+            <app-button [text]="'header.menu.admin.submenu.utilisateurs' | translate " variant="header" size="s"
+              route="/users" />
+            <app-button [text]="'header.menu.admin.submenu.rapports' | translate" variant="header" size="s"
+              route="/reports" />
+          </mat-menu>
+        </li>
+        @if (user.currentUser; as currentUser) {
+        <li>
+          <app-button mat-button [matMenuTriggerFor]="menuUser" icon="person" variant="primary"
+            [ariaLabel]="'header.menu.user.menu' | translate" />
+          <mat-menu #menuUser="matMenu">
+            <div class="userinfo">
+              <span class="title">{{currentUser.username}}</span>
+              @if (currentUser.roles?.length) {
+              <div class="roles">
+                @for (role of currentUser.roles; track role) {
+                <span class="role">
+                  {{ role }}
+                </span>
+                }
+              </div>
+              }
+            </div>
+            <app-button icon="edit" [text]="'header.menu.user.changePassword' | translate" variant="header" size="s"
+              route="/auth/change-password" />
+            <app-button icon="person" [text]="'header.menu.user.logout' | translate" variant="header" size="s"
+              (clicked)="logout()" />
+          </mat-menu>
+        </li>
+        }
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

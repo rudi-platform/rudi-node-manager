@@ -1,0 +1,27 @@
+<div class="file-section">
+  <div class="field-item-file" [class.field-item-disabled]="readOnly">
+    <input type="file" [id]="fieldName" [name]="fieldName" [required]="required" [attr.disabled]="readOnly ? '' : null"
+      [attr.multiple]="multi || null" (change)="onFileChange($event)" />
+    <div class="upload">
+      <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+      <p>{{ ('dynamicForm.display.placeholderFile' | translate) }}</p>
+    </div>
+  </div>
+  @if (fileDisplayItems.length) {
+  <div class="all-files">
+    @for (file of fileDisplayItems; track file.name) {
+    <div class="file-item">
+      <span class="name">{{ file.name }}
+        @if (file.type) {
+        <span class="type">({{ file.type }})</span>
+        }
+      </span>
+      <div class="infos">
+        <span class="size">{{ file.size | fileSize }}</span>
+        <app-button icon="close" size="s" variant="outline" (clicked)="removeFile(file.raw)"></app-button>
+      </div>
+    </div>
+    }
+  </div>
+  }
+</div>

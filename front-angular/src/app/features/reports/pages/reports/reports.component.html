@@ -1,0 +1,104 @@
+<div class="container">
+  @if (!store.loading()) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'reports.title' | translate">
+      <thead>
+        <tr>
+          <th
+            [attr.aria-sort]="sortField() === 'report_id' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('report_id')">
+              <span>{{ 'reports.table.id' | translate }}</span>
+              @if (sortField() === 'report_id') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'resource_title' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('resource_title')">
+              <span>{{ 'reports.table.title' | translate }}</span>
+              @if (sortField() === 'resource_title') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'submission_date' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('submission_date')">
+              <span>{{ 'reports.table.submissionDate' | translate }}</span>
+              @if (sortField() === 'submission_date') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'integration_status' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('integration_status')">
+              <span>{{ 'reports.table.status' | translate }}</span>
+              @if (sortField() === 'integration_status') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField() === 'version' ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="toggleSort('version')">
+              <span>{{ 'reports.table.version' | translate }}</span>
+              @if (sortField() === 'version') {
+              <mat-icon aria-hidden="true">{{ arrowDirection() }}</mat-icon>
+              <span class="sr-only">{{ (sortDirection() === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th>{{ 'reports.table.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (report of store.reports(); track report.report_id) {
+        <tr>
+          <td>{{ report.report_id }}</td>
+          <td>{{ report.resource_title }}</td>
+          <td>{{ getSubmissionDate(report) }}</td>
+          <td>
+            <div class="tags">
+              <span class="tag">{{ report.integration_status }}</span>
+            </div>
+          </td>
+          <td>{{ report.version }}</td>
+          <td class="actions">
+            <div>
+              <app-button icon="visibility" variant="secondary" size="s" [text]="'common.actions.display' | translate"
+                [ariaLabel]="'common.actions.display' | translate" (clicked)="openReportDialog(report)" />
+            </div>
+          </td>
+        </tr>
+        }
+        @empty {
+        <tr>
+          <td colspan="100%" class="empty-state">{{ 'reports.table.empty' | translate }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (store.hasMore()) {
+  <div class="load-more">
+    @if (store.loadingMore()) {
+    <mat-icon class="spinner" aria-hidden="true">autorenew</mat-icon>
+    } @else {
+    <app-button icon="expand_more" variant="outline" [text]="'common.actions.loadMore' | translate"
+      (clicked)="loadMore()" />
+    }
+  </div>
+  }
+  }
+</div>

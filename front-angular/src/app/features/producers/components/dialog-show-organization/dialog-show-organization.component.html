@@ -1,0 +1,90 @@
+<app-dialog [data]="dialogData" [onCancel]="handleCancel.bind(this)">
+  <div class="container">
+    <div class="title">
+      <p>{{data.organization.organization_name}}</p>
+      <div class="actions">
+        @if(confService.isPortalConnected()) {
+        @if(isOrganizationEditableOnPortal(data.organization)) {
+        <app-button icon="edit" variant="secondary"
+          [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: data.organization.organization_name }"
+          (clicked)="handleEdit()" />
+        }
+        @if(data.organization.linked_producer_status === LinkedProducerStatus.VALIDATED) {
+        <app-button icon="local_offer" [text]="'organizations.actions.detach' | translate" variant="secondary" (clicked)="handleDetach()" />
+        }
+        } @else {
+        <app-button icon="edit" variant="secondary"
+          [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: data.organization.organization_name }"
+          (clicked)="handleEdit()" />
+        <app-button icon="delete" variant="secondary"
+          [ariaLabel]="'organizations.actions.delete' | translate: { organizationName: data.organization.organization_name }"
+          (clicked)="handleDelete()" />
+        }
+      </div>
+    </div>
+    <div class="item">
+      <p class="label">{{ 'organizations.table.id' | translate }}</p>
+      <p class="content">{{ data.organization.organization_id }}</p>
+    </div>
+    @if (data.organization.organization_caption) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.caption' | translate }}</p>
+      <p class="content">{{ data.organization.organization_caption }}</p>
+    </div>
+    }
+    @if (data.organization.organization_summary) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.summary' | translate }}</p>
+      <p class="content">{{ data.organization.organization_summary }}</p>
+    </div>
+    }
+    @if (data.organization.organization_address) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.address' | translate }}</p>
+      <p class="content">{{ data.organization.organization_address }}</p>
+    </div>
+    }
+    @if (data.organization.organization_url) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.url' | translate }}</p>
+      <p class="content">{{ data.organization.organization_url }}</p>
+    </div>
+    }
+    @if (data.organization.organization_email) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.email' | translate }}</p>
+      <p class="content">{{ data.organization.organization_email }}</p>
+    </div>
+    }
+    @if (data.organization.organization_phone) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.phone' | translate }}</p>
+      <p class="content">{{ data.organization.organization_phone }}</p>
+    </div>
+    }
+    <div class="item">
+      <p class="label">{{ 'organizations.table.status' | translate }}</p>
+      <p class="content">
+        <span class="badge">
+          {{ 'organizations.statusOrganization.' + (data.organization.organization_status ??
+          OrganizationStatus.NULL).toLowerCase() | translate }}
+        </span>
+      </p>
+    </div>
+    <div class="item">
+      <p class="label">{{ 'organizations.table.producerStatus' | translate }}</p>
+      <p class="content">
+        <span class="badge">
+          {{ 'organizations.statusProducer.' + (data.organization.linked_producer_status ??
+          LinkedProducerStatus.NULL).toLowerCase() | translate }}
+        </span>
+      </p>
+    </div>
+    @if (organizationsService.getImageUrl(data.organization); as imageUrl) {
+    <div class="item">
+      <p class="label">{{ 'organizations.table.image' | translate }}</p>
+      <img [src]="imageUrl" [attr.alt]="'organizations.table.logoOf' | translate: { name: data.organization.organization_name }" />
+    </div>
+    }
+  </div>
+</app-dialog>

@@ -1,0 +1,39 @@
+<div class="settings">
+  <div class="actions">
+    <app-button icon="visibility" [text]="'common.actions.display' | translate" variant="outline" size="m"
+      (clicked)="displayFormData()" />
+    <app-button icon="wifi_protected_setup" [text]="'common.actions.reset' | translate" variant="outline" size="m"
+      (clicked)="reloadPage()" />
+  </div>
+  <mat-form-field>
+    <mat-icon aria-hidden="true">filter_alt</mat-icon>
+    <mat-select id="dfvdf" [(value)]="fieldFilter">
+      <mat-option value="all">{{ 'dynamicForm.display.all' | translate }}</mat-option>
+      <mat-option value="editable">{{ 'dynamicForm.display.editable' | translate }}</mat-option>
+      <mat-option value="required">{{ 'dynamicForm.display.requiredFilter' | translate }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+<form class="form" (ngSubmit)="submitForm()">
+  @for (section of form.sections; track section.name) {
+  <div class="section" [class.section--collapsed]="collapsedSections.has(section.name)">
+    <button type="button" class="title" (click)="collapseSection(section.name)">
+      <div class="titleContent">
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        <h2>{{ section.label }}</h2>
+      </div>
+      <p>{{ section.fields.length }} {{ 'dynamicForm.display.fieldCount' | translate }}</p>
+    </button>
+    <div class="content">
+      @if (isSectionEmpty(section)) {
+      <p class="no-fields">{{ 'dynamicForm.display.noFields' | translate }}</p>
+      }
+      @for (field of section.fields; track field.name) {
+      <app-dynamic-field [field]="field" [options]="fieldOptions[field.name] ?? []" [rawData]="fieldRawData[field.name]"
+        [visible]="isFieldVisible(field)" [value]="formValues[field.name]" [error]="fieldErrors[field.name]"
+        (valueChange)="setFieldValue(field.name, $event)" />
+      }
+    </div>
+  </div>
+  }
+</form>

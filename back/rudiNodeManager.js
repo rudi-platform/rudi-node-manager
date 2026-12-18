@@ -1,10 +1,12 @@
 /* eslint-disable no-console */
+import { ROLE_ADMIN, ROLE_ALL } from './database/scripts/databaseConstants.js'
+
 const mod = 'manager.app'
 
 // -------------------------------------------------------------------------------------------------
 // External dependencies
 // -------------------------------------------------------------------------------------------------
-import { readFileSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 
 import cookieParser from 'cookie-parser'
 import express from 'express'
@@ -18,12 +20,10 @@ import {
   getBackendListeningPort,
   getConf,
   getDirectBack,
-  getDirectConsole,
   getDirectFront,
   getPublicFront,
   getPublicManager,
   getRouterBack,
-  getRouterConsole,
   getRouterFront,
   getRouterPath,
 } from './config/config.js'
@@ -31,6 +31,7 @@ import {
 import { getBackOptions, isDevEnv, isProdEnv, OPT_BACK_PATH } from './config/backOptions.js'
 import { expressErrorHandler } from './controllers/errorHandler.js'
 import { getContext, logD, logE, logI, logW, sysError, sysInfo } from './utils/logger.js'
+import { startTokenCleanerScheduler, stopTokenCleanerScheduler } from './oauth2/tokenCleanerScheduler.js'
 
 // -------------------------------------------------------------------------------------------------
 // External dependencies: routes
@@ -40,29 +41,20 @@ import { frontApi } from './routes/routesFront.js'
 import { storageApi } from './routes/routesMedia.js'
 import { openApi } from './routes/routesOpen.js'
 import { secuApi } from './routes/routesSecu.js'
+import { oauth2Api } from './routes/routesOAuth2.js'
 
-import { consoleRouter } from '../console/consoleRouter.js'
 import { getCatalogPublicUrl, getInitData } from './controllers/dataController.js'
 import { getStoragePublicUrl } from './controllers/mediaController.js'
 
 // -------------------------------------------------------------------------------------------------
 // External dependencies: security
 // -------------------------------------------------------------------------------------------------
-import { dbInitialize, ROLE_ADMIN, ROLE_ALL } from './database/scripts/initDatabase.js'
+import { dbInitialize } from './database/scripts/initDatabase.js'
 import { ConnectionError } from './utils/errors.js'
 import { passportAuthenticate, passportInitialize } from './utils/passportSetup.js'
 import { checkRolePerm } from './utils/roleCheck.js'
-import {
-  backoffDelay,
-  getAllFiles,
-  getDomain,
-  getFileExtension,
-  getHost,
-  getRootDir,
-  pathJoin,
-  removeTrailingSlash,
-  sleep,
-} from './utils/utils.js'
+import { backoffDelay, getDomain, getHost, getRootDir, pathJoin, removeTrailingSlash, sleep } from './utils/utils.js'
+import { LRUCache } from 'lru-cache'
 
 // -------------------------------------------------------------------------------------------------
 // Check RUDI modules state
@@ -106,6 +98,7 @@ async function connectToRudiModules(maxAttempts = 20) {
         promises.push(
           connectToModule(getStoragePublicUrl, 'storage', `attempt #${attempt + 1}: Storage not responding`)
         )
+      // eslint-disable-next-line no-await-in-loop
       await Promise.all(promises)
       return [moduleUrls.catalog, moduleUrls.storage]
     } catch {
@@ -113,6 +106,7 @@ async function connectToRudiModules(maxAttempts = 20) {
       if (attempt >= maxAttempts) break
       const delay = backoffDelay(attempt)
       logW(mod, 'connectToRudiModules', `retrying in ${Math.round(delay)}ms (attempt ${attempt}/${maxAttempts})`)
+      // eslint-disable-next-line no-await-in-loop
       await sleep(delay)
     }
   }
@@ -169,7 +163,7 @@ function getHelmetDirectives({ catalogUrl, storageUrl }) {
    */
   const connectSrc = moduleHosts
   const scriptSrc = moduleDomains
-  const imgSrc = ['data:', ...moduleDomains, 'https://*.tile.osm.org']
+  const imgSrc = ['data:', ...moduleDomains, 'https://*.tile.osm.org', 'https://tile.openstreetmap.org']
   const defaultSrc = moduleDomains
 
   const styleSrc = [...moduleDomains, "'unsafe-inline'"]
@@ -183,37 +177,6 @@ function getHelmetDirectives({ catalogUrl, storageUrl }) {
   return helmetDirectives
 }
 
-// -------------------------------------------------------------------------------------------------
-// Launching express app
-// -------------------------------------------------------------------------------------------------
-
-// This is the dummy PUBLIC_URL the front has been built with
-const STATIC_FRONT_BUILD_URL = 'http://68064ef1-1e5c-4384-8c50-626f52b78c5c'
-
-// MIME types from the files to be modified
-const MIME_TYPES = { js: 'application/javascript', css: 'text/css', html: 'text/html', json: 'application/json' }
-
-const modifystaticFiles = (frontDir) => {
-  const here = 'modifystaticFiles'
-
-  // Special treatment: some frontend static files are be parsed (because they cannot be dynamically updated)
-  // The above STATIC_FRONT_BUILD_URL will be replaced with the right URL
-  const filesToParse = getAllFiles(frontDir, { extensionFilter: ['json', 'html', 'css', 'js'] })
-
-  const modifiedStaticFiles = {}
-  logD(mod, 'serve', `replacing in files ${STATIC_FRONT_BUILD_URL} -> ${getPublicFront()}`)
-  filesToParse.forEach((filePath) => {
-    const fileContent = readFileSync(filePath, 'utf-8')
-    const content = fileContent.replaceAll(STATIC_FRONT_BUILD_URL, removeTrailingSlash(getPublicFront()))
-    const fileExtension = getFileExtension(filePath)
-    const mime = MIME_TYPES[fileExtension]
-    const fileCall = filePath.split('front/build')[1]
-    modifiedStaticFiles[fileCall] = { content, mime }
-    logD(mod, here, 'modifed file:', fileCall)
-  })
-
-  return modifiedStaticFiles
-}
 // -------------------------------------------------------------------------------------------------
 // Launching express app
 // -------------------------------------------------------------------------------------------------
@@ -284,8 +247,7 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
 
   // Passport middleware
   managerApp.use(passportInitialize())
-
-  const authenticate = passportAuthenticate(['jwt-usr', 'jwt-admin'], { session: false })
+  const authenticate = passportAuthenticate(['oauth2-jwt', 'jwt-usr', 'jwt-admin'], { session: false })
 
   // -----------------------------------------------------------------------------------------------
   // Get conf (this module URLs)
@@ -299,6 +261,8 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
   // -----------------------------------------------------------------------------------------------
   // Backend routes
   // -----------------------------------------------------------------------------------------------
+
+  managerApp.use(getRouterBack(), oauth2Api)
   managerApp.use(getRouterBack('open'), openApi)
   managerApp.use(getRouterBack('front'), frontApi)
   managerApp.use(getRouterBack('catalog'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi)
@@ -308,6 +272,7 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
   managerApp.use(getRouterBack('secu'), authenticate, checkRolePerm([ROLE_ADMIN]), secuApi)
 
   // For config where the router prefix is removed
+  managerApp.use(getDirectBack(), oauth2Api)
   managerApp.use(getDirectBack('open'), openApi)
   managerApp.use(getDirectBack('front'), frontApi)
   managerApp.use(getDirectBack('catalog'), authenticate, checkRolePerm([ROLE_ALL]), catalogApi)
@@ -317,64 +282,40 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
   managerApp.use(getDirectBack('secu'), authenticate, checkRolePerm([ROLE_ADMIN]), secuApi)
 
   // -----------------------------------------------------------------------------------------------
-  // Serving the console frontend                                                                 !!
+  // Serving the Angular frontend                                                                 !!
   // -----------------------------------------------------------------------------------------------
-  managerApp.use(getRouterConsole(), authenticate, consoleRouter)
-  managerApp.use(getDirectConsole(), authenticate, consoleRouter)
-
-  // -----------------------------------------------------------------------------------------------
-  // Serving the React frontend                                                                   !!
-  // -----------------------------------------------------------------------------------------------
-  // This middleware informs the express application to serve our compiled React files
-
+  // This middleware informs the express application to serve the compiled Angular app
   if (!isDevEnv()) {
     const trace = 'route front'
-    logI(mod, 'serve', `Serving the built static page on ${getPublicFront()}`)
-    const __dirname = getRootDir()
-    const frontDir = pathJoin(__dirname, 'front/build')
-    // Access the favicon
-    managerApp.use(/.*favicon.ico/, express.static(pathJoin(frontDir, 'favicon.ico')))
+    const rootDir = getRootDir()
+    let frontDir = pathJoin(rootDir, 'front-angular/dist/front-angular')
+    const browserDir = pathJoin(frontDir, 'browser')
+    if (existsSync(pathJoin(browserDir, 'index.html'))) frontDir = browserDir
 
-    const modifiedStaticFiles = modifystaticFiles(frontDir)
+    const indexHtml = pathJoin(frontDir, 'index.html')
+    logI(mod, 'serve', `Serving the built Angular app from ${frontDir}`)
 
-    // Serving modified static files
-    for (const file in modifiedStaticFiles) {
-      managerApp.get(getRouterFront(file), (req, reply) => {
-        const fileInfo = modifiedStaticFiles[file]
-        reply.contentType(fileInfo.mime).send(String(fileInfo.content))
+    if (existsSync(indexHtml)) {
+      // One build for any prefix: the <base href> is set from the conf (manager_prefix + frontend_prefix)
+      const frontBaseHref = `${removeTrailingSlash(getPublicFront())}/`
+      const indexContent = readFileSync(indexHtml, 'utf-8').replace(
+        /<base href="[^"]*"\s*\/?>/i,
+        `<base href="${frontBaseHref}">`
+      )
+      logI(mod, 'serve', `Angular base href: ${frontBaseHref}`)
+
+      // Static ressources served with the prefix (kept by the reverse proxy) and without it (removed by the proxy)
+      const serveStatic = express.static(frontDir, { index: false })
+      for (const frontPath of new Set([getRouterFront(), getDirectFront()])) managerApp.use(frontPath, serveStatic)
+
+      // Redirecting everything else to the Angular front
+      managerApp.get(/.*/, (req, reply) => {
+        logD(mod, trace, `Serving Angular index.html for ${req.url}`)
+        reply.set('Cache-Control', 'no-cache').type('html').send(indexContent)
       })
-      managerApp.get(getDirectFront(file), (req, reply) => {
-        const fileInfo = modifiedStaticFiles[file]
-        // logD(mod, trace, `Accessing modified static file '${file}' (${fileInfo.mime})`)
-        // reply.header('Content-Type', `${fileInfo.mime}`).send(String(fileInfo.content))
-        reply.contentType(fileInfo.mime).send(String(fileInfo.content))
-      })
+    } else {
+      logE(mod, 'serve', `Angular app not found: ${indexHtml}`)
     }
-
-    // Additionaly serving index.html for "/" and ""
-    logD(mod, trace, `front path: ${getRouterFront('/')}`)
-    const homePageContent = modifiedStaticFiles['/index.html']?.content
-    const homePageMime = modifiedStaticFiles['/index.html']?.mime
-    const rootPaths = [
-      getRouterFront('/'),
-      getDirectFront('/'),
-      removeTrailingSlash(getRouterFront()),
-      removeTrailingSlash(getDirectFront()),
-    ]
-    for (const path of rootPaths)
-      managerApp.get(path, (req, reply) => {
-        logW(mod, trace, `Manager Front accessed from ${path} (original URL: ${req.url})`)
-        reply.contentType(homePageMime).send(homePageContent)
-      })
-
-    // Serving the static ressources
-    for (const path of rootPaths) managerApp.use(path, (req, res, next) => express.static(frontDir)(req, res, next))
-
-    // Redirecting everything else to the React front
-    managerApp.get(/.*/, (req, reply) => {
-      logW(mod, trace, `Redirecting the following URL to the UI: ${req.url} -> ${getRouterFront('/')}`)
-      reply.redirect(308, getRouterFront('/'))
-    })
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -415,6 +356,7 @@ const launchManagerRouter = async ({ catalogUrl, storageUrl }) => {
 // -------------------------------------------------------------------------------------------------
 async function shutDown(managerServer, signal) {
   logD(mod, 'shutDown', `Closing session on signal ${signal}`)
+  stopTokenCleanerScheduler()
   managerServer.close(() => {
     console.log('Closed out remaining connections')
     process.exit(0)
@@ -432,6 +374,7 @@ export async function runRudiManagerBackend() {
   logD(mod, fun, `Public URL defined in Catalog module: ${catalogUrl}`)
   logD(mod, fun, `Public URL defined in Storage module: ${storageUrl}`)
   const managerServer = await launchManagerRouter({ catalogUrl, storageUrl })
+  startTokenCleanerScheduler()
 
   process.on('SIGINT', () => shutDown(managerServer, 'SIGINT'))
   process.on('SIGTERM', () => shutDown(managerServer, 'SIGTERM'))

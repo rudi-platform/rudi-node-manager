@@ -1,0 +1,21 @@
+@use "@/assets/styles/constantes.scss" as *;
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-dark;
+    font-family: "Montserrat";
+
+    .required-marker {
+      color: $error-color;
+      margin-left: 2px;
+      filter: scale(5);
+    }
+  }
+}

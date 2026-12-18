@@ -1,0 +1,130 @@
+<div class="container">
+  <div class="settings">
+    <div class="settings-top">
+      <div class="searchbar" role="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <label for="searchUser" class="sr-only">{{ 'organizations.search' | translate }}</label>
+        <input id="searchUser" type="text" [placeholder]="'organizations.placeholder.search' | translate"
+          [(ngModel)]="search" />
+      </div>
+      <div class="actions">
+        @if (confService.isPortalConnected()) {
+        <app-button icon="local_offer" [text]="'organizations.attachProducer' | translate"
+          (clicked)="openAttachDialog()" />
+        }
+        <app-button icon="add" [text]="'organizations.add' | translate" (clicked)="openAddOrganizationDialog()" />
+      </div>
+    </div>
+  </div>
+
+  @if (!store.loading()) {
+  <div class="table-container">
+    <table class="user-table" [attr.aria-label]="'organizations.title' | translate">
+      <thead>
+        <tr>
+          <th
+            [attr.aria-sort]="sortField === 'organization_id' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortOrganizations('organization_id')">
+              <span>{{ 'organizations.table.id' | translate }}</span>
+              @if(sortField === 'organization_id') {
+              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th
+            [attr.aria-sort]="sortField === 'organization_name' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
+            <button class="sort-btn" (click)="sortOrganizations('organization_name')">
+              <span>{{ 'organizations.table.name' | translate }}</span>
+              @if(sortField === 'organization_name') {
+              <mat-icon aria-hidden="true">{{arrowDirection}}</mat-icon>
+              <span class="sr-only">{{ (sortDirection === 'asc' ? 'common.sort.ascending' : 'common.sort.descending')
+                | translate }}</span>
+              }
+            </button>
+          </th>
+          <th>{{ 'organizations.table.status' | translate }}</th>
+          <th>{{ 'organizations.table.producerStatus' | translate }}</th>
+          <th>{{ 'organizations.table.actions' | translate }}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (organization of filteredSortedOrganizations; track organization.organization_id) {
+        <tr>
+          <td>{{ organization.organization_id }}</td>
+          @if(refreshingOrganizationId() !== organization.organization_id) {
+          <td>
+            <div class="image-name">
+              @if (store.getImageUrl(organization); as imageUrl) {
+              <img [src]="imageUrl" [attr.alt]="'organizations.table.logoOf' | translate: { name: organization.organization_name }" />
+              }
+              <span>{{ organization.organization_name }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="tags">
+              <span
+                [class]="(organization.organization_status ?? OrganizationStatus.NULL) === OrganizationStatus.NULL ? 'no-tag' : 'tag'">
+                {{ 'organizations.statusOrganization.' + (organization.organization_status ??
+                OrganizationStatus.NULL).toLowerCase() | translate }}
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="tags">
+              <span
+                [class]="(organization.linked_producer_status ?? LinkedProducerStatus.NULL) === LinkedProducerStatus.NULL ? 'no-tag' : 'tag'">
+                {{ 'organizations.statusProducer.' + (organization.linked_producer_status ??
+                LinkedProducerStatus.NULL).toLowerCase() | translate }}
+              </span>
+            </div>
+          </td>
+
+          <td class="actions">
+            <div>
+              <app-button icon="autorenew" variant="secondary" size="s"
+                [tooltip]="'common.actions.refresh' | translate"
+                [ariaLabel]="'organizations.actions.refresh' | translate: { organizationName: organization.organization_name }"
+                (clicked)="refreshOrganization(organization.organization_id)" />
+              @if(confService.isPortalConnected()) {
+              <app-button icon="visibility" [tooltip]="'common.actions.display' | translate" variant="secondary" size="s"
+                [ariaLabel]="'organizations.actions.view' | translate: { organizationName: organization.organization_name }"
+                (clicked)="openOrganizationDialog(organization)" />
+              @if(isOrganizationEditableOnPortal(organization)) {
+              <app-button icon="edit" variant="secondary" size="s"
+                [tooltip]="'common.actions.edit' | translate"
+                [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: organization.organization_name }"
+                (clicked)="openEditOrganizationDialog(organization)" />
+              }
+              } @else {
+              <app-button icon="visibility" variant="secondary" size="s"
+                [tooltip]="'common.actions.display' | translate"
+                [ariaLabel]="'organizations.actions.view' | translate: { organizationName: organization.organization_name }"
+                (clicked)="openOrganizationDialog(organization)" />
+              <app-button icon="edit" variant="secondary" size="s"
+                [tooltip]="'common.actions.edit' | translate"
+                [ariaLabel]="'organizations.actions.edit' | translate: { organizationName: organization.organization_name }"
+                (clicked)="openEditOrganizationDialog(organization)" />
+              <app-button icon="delete" variant="secondary" size="s"
+                [tooltip]="'common.actions.delete' | translate"
+                [ariaLabel]="'organizations.actions.delete' | translate: { organizationName: organization.organization_name }"
+                (clicked)="openDeleteDialog(organization)" />
+              }
+            </div>
+          </td>
+          }
+        </tr>
+        }
+        @empty {
+        <tr>
+          <td colspan="100%" class="empty-state">{{ 'organizations.table.empty' | translate }}</td>
+        </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+  }
+</div>

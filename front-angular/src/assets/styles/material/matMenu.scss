@@ -1,0 +1,28 @@
+@use "../constantes" as *;
+
+.mat-mdc-menu-panel {
+  margin: 8px !important;
+  border: 1px solid $border-color !important;
+  box-shadow: 0px 3px 20px 5px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 12px !important;
+
+  .mat-mdc-menu-content {
+    all: unset !important;
+    display: inline-flex !important;
+    padding: 12px !important;
+    box-sizing: border-box;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+
+    .mat-mdc-menu-item {
+      all: unset !important;
+      display: inline-flex !important;
+      cursor: pointer !important;
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 5px !important;
+      align-items: center !important;
+    }
+  }
+}
